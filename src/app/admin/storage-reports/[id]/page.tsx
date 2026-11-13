@@ -177,7 +177,7 @@ export default function StorageReportDetailPage() {
         <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-4">
             <Link href="/admin/storage-reports" className="text-gray-500 hover:text-gray-700 text-sm">← Storage Reports</Link>
-            <h2 className="text-xl font-semibold text-gray-900">
+            <h2 className="text-xl font-semibold text-gray-900 min-w-0 truncate">
               WY {report.waterYear} · {iso(report.startDate)} – {iso(report.endDate)}
             </h2>
             <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100">{report.status}</span>
@@ -191,7 +191,7 @@ export default function StorageReportDetailPage() {
           </div>
         </header>
 
-        <div className="bg-white border-b border-gray-200 px-6 flex gap-1">
+        <div className="bg-white border-b border-gray-200 px-6 flex gap-1 overflow-x-auto whitespace-nowrap">
           {TABS.map((item) => (
             <button
               key={item.id}

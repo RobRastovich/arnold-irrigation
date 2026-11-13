@@ -41,7 +41,7 @@ export default async function PublicCmsPage({ params }: Props) {
           </header>
 
           <div
-            className="prose prose-lg max-w-none prose-headings:text-primary-900 prose-a:text-primary-600 prose-img:rounded-lg prose-img:shadow-md"
+            className="prose prose-lg max-w-none overflow-x-auto prose-headings:text-primary-900 prose-a:text-primary-600 prose-img:rounded-lg prose-img:shadow-md"
             dangerouslySetInnerHTML={{ __html: page.content }}
           />
         </article>

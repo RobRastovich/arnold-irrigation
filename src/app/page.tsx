@@ -12,7 +12,7 @@ export default function Home() {
           <p className="text-xl text-primary-100 mb-8 max-w-2xl mx-auto">
             Providing reliable water management and irrigation services to our community since 1906.
           </p>
-          <div className="flex gap-4 justify-center">
+          <div className="flex gap-4 justify-center flex-wrap">
             <Link
               href="/login"
               className="bg-white text-primary-800 px-6 py-3 rounded-lg font-semibold hover:bg-primary-50 transition"

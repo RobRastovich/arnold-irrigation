@@ -25,6 +25,7 @@ interface NavData {
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null)
   const [navData, setNavData] = useState<NavData>({ groups: [], topLevelLinks: [] })
 
   useEffect(() => {
@@ -43,8 +44,8 @@ export default function Header() {
     <header className="bg-primary-800 text-white">
       {/* Top bar */}
       <div className="bg-primary-900 py-2">
-        <div className="container mx-auto px-4 flex justify-between items-center text-sm">
-          <div className="flex gap-4">
+        <div className="container mx-auto px-4 flex justify-between items-center text-sm overflow-x-auto">
+          <div className="flex gap-4 whitespace-nowrap">
             <Link href="/pay-bill" className="hover:text-primary-300 transition">
               Pay Bill Online
             </Link>
@@ -68,7 +69,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-8 overflow-x-auto">
             <Link href="/" className="hover:text-primary-300 transition font-medium">
               Home
             </Link>
@@ -118,8 +119,9 @@ export default function Header() {
 
           {/* Mobile menu button */}
           <button
-            className="md:hidden"
+            className="lg:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {mobileMenuOpen ? (
@@ -133,27 +135,50 @@ export default function Header() {
 
         {/* Mobile menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-primary-700 pt-4">
-            <div className="flex flex-col gap-4">
-              <Link href="/" className="hover:text-primary-300 transition">
+          <div className="lg:hidden mt-4 pb-4 border-t border-primary-700 pt-4">
+            <div className="flex flex-col gap-2">
+              <Link href="/" className="hover:text-primary-300 transition py-2" onClick={() => setMobileMenuOpen(false)}>
                 Home
               </Link>
               {navData.topLevelLinks.map((link) => (
-                <Link key={link.id} {...linkProps(link)} className="hover:text-primary-300 transition">
+                <Link key={link.id} {...linkProps(link)} className="hover:text-primary-300 transition py-2" onClick={() => setMobileMenuOpen(false)}>
                   {link.label}
                 </Link>
               ))}
-              {navData.groups.map((group) => (
-                <div key={group.id}>
-                  <p className="text-primary-300 text-xs uppercase tracking-wide font-semibold mb-1">{group.label}</p>
-                  {group.links.map((link) => (
-                    <Link key={link.id} {...linkProps(link)} className="block pl-3 py-1 hover:text-primary-300 transition">
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              ))}
-              <Link href="/login" className="bg-primary-600 hover:bg-primary-500 px-4 py-2 rounded-lg transition text-center">
+              {navData.groups.map((group) => {
+                const expanded = openGroupId === group.id
+                return (
+                  <div key={group.id} className="border-t border-primary-700/60 pt-2">
+                    <button
+                      type="button"
+                      className="w-full flex items-center justify-between py-2 hover:text-primary-300 transition font-medium"
+                      onClick={() => setOpenGroupId(expanded ? null : group.id)}
+                      aria-expanded={expanded}
+                    >
+                      <span>{group.label}</span>
+                      <svg
+                        className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    {expanded && group.links.map((link) => (
+                      <Link
+                        key={link.id}
+                        {...linkProps(link)}
+                        className="block pl-3 py-2 hover:text-primary-300 transition"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                )
+              })}
+              <Link href="/login" className="bg-primary-600 hover:bg-primary-500 px-4 py-2 rounded-lg transition text-center mt-2" onClick={() => setMobileMenuOpen(false)}>
                 Login
               </Link>
             </div>
