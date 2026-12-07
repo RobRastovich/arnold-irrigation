@@ -34,7 +34,8 @@ export function featureKeyForPath(pathname: string): string | null {
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/api/admin/list-views') ||
     pathname.startsWith('/api/admin/me') ||
-    pathname.startsWith('/admin/dashboard')
+    pathname.startsWith('/admin/dashboard') ||
+    pathname.startsWith('/admin/related')
   ) {
     return null
   }

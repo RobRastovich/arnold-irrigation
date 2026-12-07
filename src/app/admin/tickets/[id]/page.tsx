@@ -6,6 +6,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import AddTicketNoteModal from '@/components/AddTicketNoteModal'
 import { formatDateTimeInTimezone } from '@/lib/date-utils'
+import { RELATED_LIST_PREVIEW, relatedListHref } from '@/lib/related-lists'
 
 export default function TicketDetailPage() {
   const params = useParams()
@@ -276,7 +277,7 @@ export default function TicketDetailPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {ticket.notes.map((note: any) => (
+                  {ticket.notes.slice(0, RELATED_LIST_PREVIEW).map((note: any) => (
                     <div
                       key={note.id}
                       className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
@@ -316,6 +317,18 @@ export default function TicketDetailPage() {
                   ))}
                 </div>
               )}
+              <div className="mt-4 pt-3 border-t border-gray-200 flex justify-end">
+                <Link
+                  href={relatedListHref('ticket-notes', {
+                    parentId: ticket.id,
+                    parentHref: `/admin/tickets/${ticket.id}`,
+                    parentName: ticket.title || `Ticket ${ticket.id}`,
+                  })}
+                  className="text-sm font-medium text-primary-700 hover:text-primary-900"
+                >
+                  View All
+                </Link>
+              </div>
             </div>
           </div>
         </main>

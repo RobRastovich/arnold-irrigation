@@ -25,10 +25,13 @@ export async function PUT(
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   try {
-    const { year } = await request.json()
+    const { year, footerText } = await request.json()
     const rate = await prisma.rate.update({
       where: { id: params.id },
-      data: { year: parseInt(year) },
+      data: {
+        ...(year !== undefined && { year: parseInt(year) }),
+        ...(footerText !== undefined && { footerText: footerText || null }),
+      },
       include: { items: { include: { rateType: true }, orderBy: { createdAt: 'asc' } } },
     })
     return NextResponse.json(rate)

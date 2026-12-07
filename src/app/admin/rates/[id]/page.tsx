@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import AdminSidebar from '@/components/AdminSidebar'
 import AddRateItemModal from '@/components/AddRateItemModal'
+import Link from 'next/link'
+import { relatedListHref } from '@/lib/related-lists'
 
 const CHARGE_TYPE_LABELS: Record<string, string> = {
   TAXLOT: 'Tax Lot',
@@ -21,6 +23,7 @@ export default function RateDetailPage() {
   const [showAddItem, setShowAddItem] = useState(false)
   const [editingItem, setEditingItem] = useState<any>(null)
   const [editYear, setEditYear] = useState('')
+  const [editFooterText, setEditFooterText] = useState('')
   const [savingYear, setSavingYear] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [genResult, setGenResult] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
@@ -38,6 +41,7 @@ export default function RateDetailPage() {
       const data = await res.json()
       setRate(data)
       setEditYear(String(data.year))
+      setEditFooterText(data.footerText || '')
     } catch (err: any) {
       setError(err.message)
     } finally {
@@ -52,10 +56,12 @@ export default function RateDetailPage() {
       const res = await fetch(`/api/admin/rates/${params.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ year: parseInt(editYear) }),
+        body: JSON.stringify({ year: parseInt(editYear), footerText: editFooterText }),
       })
       if (!res.ok) throw new Error('Failed to update')
-      setRate(await res.json())
+      const data = await res.json()
+      setRate(data)
+      setEditFooterText(data.footerText || '')
     } catch (err: any) {
       alert(err.message)
     } finally {
@@ -191,9 +197,27 @@ export default function RateDetailPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Created</label>
                 <p className="sf-field-value">{rate ? new Date(rate.createdAt).toLocaleString() : ''}</p>
               </div>
+            </div>
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Assessment footer</label>
+              <p className="text-xs text-gray-500 mb-2">
+                This text is printed at the bottom of every assessment for this rate year.
+              </p>
+              <textarea
+                value={editFooterText}
+                onChange={(e) => setEditFooterText(e.target.value)}
+                rows={5}
+                className="sf-input w-full"
+                placeholder="Payment instructions, due-date policy, contact information…"
+              />
+            </div>
+            <div className="mt-4">
               <button
                 onClick={handleSaveYear}
-                disabled={savingYear || editYear === String(rate?.year)}
+                disabled={
+                  savingYear ||
+                  (editYear === String(rate?.year) && editFooterText === (rate?.footerText || ''))
+                }
                 className="sf-btn sf-btn-primary"
               >
                 {savingYear ? 'Saving…' : 'Save'}
@@ -252,6 +276,20 @@ export default function RateDetailPage() {
                   ))}
                 </tbody>
               </table>
+            )}
+            {rate && (
+              <div className="px-6 py-3 border-t border-gray-200 flex justify-end">
+                <Link
+                  href={relatedListHref('rate-items', {
+                    parentId: rate.id,
+                    parentHref: `/admin/rates/${rate.id}`,
+                    parentName: `Rate ${rate.year}`,
+                  })}
+                  className="text-sm font-medium text-primary-700 hover:text-primary-900"
+                >
+                  View All
+                </Link>
+              </div>
             )}
           </div>
         </div>

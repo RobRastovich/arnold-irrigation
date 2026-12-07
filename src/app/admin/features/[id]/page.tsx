@@ -6,6 +6,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import WindowShade from '@/components/WindowShade'
 import AssignFeatureUserModal from '@/components/AssignFeatureUserModal'
+import { RELATED_LIST_PREVIEW, relatedListHref } from '@/lib/related-lists'
 
 export default function FeatureDetailPage() {
   const params = useParams()
@@ -131,6 +132,11 @@ export default function FeatureDetailPage() {
             <WindowShade
               title={`Assigned Users (${feature.users?.length || 0})`}
               defaultOpen={false}
+              viewAllHref={relatedListHref('feature-users', {
+                parentId: feature.id,
+                parentHref: `/admin/features/${feature.id}`,
+                parentName: feature.name,
+              })}
               actionButton={
                 <button
                   className="sf-btn sf-btn-secondary text-xs"
@@ -156,7 +162,7 @@ export default function FeatureDetailPage() {
                       <td colSpan={5} className="text-gray-500">No users assigned</td>
                     </tr>
                   ) : (
-                    feature.users.map((assignedUser: any) => (
+                    feature.users.slice(0, RELATED_LIST_PREVIEW).map((assignedUser: any) => (
                       <tr key={assignedUser.id}>
                         <td>
                           <Link

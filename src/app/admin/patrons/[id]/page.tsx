@@ -8,6 +8,7 @@ import WindowShade from '@/components/WindowShade'
 import AddContactModal from '@/components/AddContactModal'
 import AddNoteModal from '@/components/AddNoteModal'
 import AddPatronDocumentModal from '@/components/AddPatronDocumentModal'
+import { RELATED_LIST_PREVIEW, relatedListHref } from '@/lib/related-lists'
 
 export default function PatronDetailPage() {
   const router = useRouter()
@@ -141,6 +142,17 @@ export default function PatronDetailPage() {
     )
   }
 
+  const parent = {
+    parentId: patron.id,
+    parentHref: `/admin/patrons/${patron.id}`,
+    parentName: `${patron.accountNumber} ${
+      patron.firstName || patron.lastName
+        ? `${patron.firstName || ''} ${patron.lastName || ''}`.trim()
+        : patron.legalName || 'Patron'
+    }`.trim(),
+    accountNumber: patron.accountNumber,
+  }
+
   return (
     <div className="min-h-screen bg-gray-100 flex">
       <AdminSidebar />
@@ -262,6 +274,7 @@ export default function PatronDetailPage() {
             <WindowShade
               title={`Notes (${notes.length})`}
               defaultOpen={false}
+              viewAllHref={relatedListHref('patron-notes', parent)}
               actionButton={
                 <button
                   className="sf-btn sf-btn-secondary text-xs"
@@ -284,7 +297,7 @@ export default function PatronDetailPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {notes.map((note) => (
+                    {notes.slice(0, RELATED_LIST_PREVIEW).map((note) => (
                       <tr key={note.id}>
                         <td className="text-xs">
                           {new Date(note.timeReceived).toLocaleString()}
@@ -323,6 +336,7 @@ export default function PatronDetailPage() {
             <WindowShade
               title={`Additional Contacts (${patron.additionalContacts?.length || 0})`}
               defaultOpen={false}
+              viewAllHref={relatedListHref('patron-contacts', parent)}
               actionButton={
                 <button
                   className="sf-btn sf-btn-secondary text-xs"
@@ -344,7 +358,7 @@ export default function PatronDetailPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {patron.additionalContacts.map((contact: any) => (
+                    {patron.additionalContacts.slice(0, RELATED_LIST_PREVIEW).map((contact: any) => (
                       <tr key={contact.id}>
                         <td className="font-medium">
                           {contact.firstName} {contact.lastName}
@@ -376,6 +390,7 @@ export default function PatronDetailPage() {
             <WindowShade
               title={`Documents (${patron.documents?.length || 0})`}
               defaultOpen={false}
+              viewAllHref={relatedListHref('patron-documents', parent)}
               actionButton={
                 <button
                   className="sf-btn sf-btn-secondary text-xs"
@@ -398,7 +413,7 @@ export default function PatronDetailPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {patron.documents.map((doc: any) => (
+                    {patron.documents.slice(0, RELATED_LIST_PREVIEW).map((doc: any) => (
                       <tr key={doc.id}>
                         <td className="font-medium">
                           <a
@@ -447,6 +462,7 @@ export default function PatronDetailPage() {
             <WindowShade
               title={`Transactions (${transactionItems.length})`}
               defaultOpen={false}
+              viewAllHref={relatedListHref('patron-transactions', parent)}
               actionButton={
                 <Link
                   href={`/admin/transactions/new?accountNumber=${patron.accountNumber}`}
@@ -474,7 +490,7 @@ export default function PatronDetailPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {transactionItems.map((item) => (
+                    {transactionItems.slice(0, RELATED_LIST_PREVIEW).map((item) => (
                       <tr key={item.id}>
                         <td className="font-medium">
                           <Link
@@ -532,6 +548,7 @@ export default function PatronDetailPage() {
             <WindowShade
               title={`Turnouts (${turnouts.length})`}
               defaultOpen={false}
+              viewAllHref={relatedListHref('patron-turnouts', parent)}
               actionButton={
                 <Link
                   href={`/admin/turnouts/new?accountNumber=${patron.accountNumber}`}
@@ -570,7 +587,7 @@ export default function PatronDetailPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {turnouts.map((turnout) => (
+                      {turnouts.slice(0, RELATED_LIST_PREVIEW).map((turnout) => (
                         <tr key={turnout.id}>
                           <td>
                             <Link

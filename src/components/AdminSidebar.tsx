@@ -134,9 +134,9 @@ export default function AdminSidebar() {
       <div className="p-4 border-b border-gray-700 flex items-center justify-between gap-2">
         <div className="flex flex-col items-start gap-1">
           <img
-            src="/WaterOps.png"
-            alt="WaterOps"
-            style={{ width: '150px', height: 'auto' }}
+            src="/AquaCore.png"
+            alt="AquaCore"
+            style={{ width: '168px', height: 'auto' }}
           />
           <p className="text-xs text-gray-400 pl-1">Admin Portal</p>
         </div>
@@ -199,7 +199,7 @@ export default function AdminSidebar() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        <span className="text-sm font-medium truncate">Admin Portal</span>
+        <img src="/AquaCore.png" alt="AquaCore" className="h-7 w-auto" />
       </div>
 
       {drawerOpen && (

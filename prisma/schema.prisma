@@ -415,13 +415,14 @@ model RateType {
 }
 
 model Rate {
-  id        String     @id @default(cuid())
-  year      Int
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id              String     @id @default(cuid())
+  year            Int
+  footerText      String?    @db.Text
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
-  items     RateItem[]
-  invoices  Invoice[]
+  items           RateItem[]
+  invoices        Invoice[]
 
   @@map("rates")
   @@index([year])

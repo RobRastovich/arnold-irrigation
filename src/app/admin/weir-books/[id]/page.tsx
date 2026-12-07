@@ -7,6 +7,7 @@ import AdminSidebar from '@/components/AdminSidebar'
 import WindowShade from '@/components/WindowShade'
 import AddWeirBookItemModal from '@/components/AddWeirBookItemModal'
 import WeirBookImageUpload from '@/components/WeirBookImageUpload'
+import { RELATED_LIST_PREVIEW, relatedListHref } from '@/lib/related-lists'
 
 export default function WeirBookDetailPage() {
   const router = useRouter()
@@ -114,6 +115,11 @@ export default function WeirBookDetailPage() {
             <WindowShade
               title={`Weir Book Items (${weirBook.items?.length ?? 0})`}
               defaultOpen={true}
+              viewAllHref={relatedListHref('weir-book-items', {
+                parentId: weirBook.id,
+                parentHref: `/admin/weir-books/${weirBook.id}`,
+                parentName: `Weir Book #${weirBook.weirNumber}`,
+              })}
               actionButton={
                 <button
                   className="sf-btn sf-btn-secondary text-xs"
@@ -138,7 +144,7 @@ export default function WeirBookDetailPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {weirBook.items.map((item: any) => (
+                    {weirBook.items.slice(0, RELATED_LIST_PREVIEW).map((item: any) => (
                       <tr key={item.id}>
                         <td>
                           {item.patron?.id ? (

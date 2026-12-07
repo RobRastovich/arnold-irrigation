@@ -57,8 +57,8 @@ export default function AdminLoginPage() {
         <div className="max-w-md text-white">
           <div className="mb-8">
             <img
-              src="/WaterOps.png"
-              alt="WaterOps"
+              src="/AquaCore.png"
+              alt="AquaCore"
               style={{ width: '280px', height: 'auto' }}
               className="mb-4"
             />
@@ -106,6 +106,9 @@ export default function AdminLoginPage() {
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <div className="mb-8">
+            <div className="lg:hidden bg-gray-900 rounded-lg p-3 mb-5 inline-block">
+              <img src="/AquaCore.png" alt="AquaCore" className="h-10 w-auto" />
+            </div>
             <h2 className="text-2xl font-bold text-gray-900">Admin Login</h2>
             <p className="text-gray-600 mt-1">Enter your credentials to access the administration portal</p>
           </div>

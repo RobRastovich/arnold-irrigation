@@ -6,6 +6,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import WindowShade from '@/components/WindowShade'
 import AddTurnoutNoteModal from '@/components/AddTurnoutNoteModal'
+import { RELATED_LIST_PREVIEW, relatedListHref } from '@/lib/related-lists'
 
 interface TurnoutNote {
   id: string
@@ -255,6 +256,12 @@ export default function TurnoutDetailPage({ params }: { params: { id: string } }
             <WindowShade
               title={`Notes (${turnout.notes.length})`}
               defaultOpen={false}
+              viewAllHref={relatedListHref('turnout-notes', {
+                parentId: turnout.id,
+                parentHref: `/admin/turnouts/${turnout.id}`,
+                parentName: `${turnout.canal} - ${turnout.gate}`,
+                accountNumber: turnout.accountNumber,
+              })}
               actionButton={
                 <button
                   className="sf-btn sf-btn-secondary text-xs"
@@ -277,7 +284,7 @@ export default function TurnoutDetailPage({ params }: { params: { id: string } }
                     </tr>
                   </thead>
                   <tbody>
-                    {turnout.notes.map((note) => (
+                    {turnout.notes.slice(0, RELATED_LIST_PREVIEW).map((note) => (
                       <tr key={note.id}>
                         <td className="text-xs">
                           {new Date(note.timeReceived).toLocaleString()}

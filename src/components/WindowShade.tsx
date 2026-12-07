@@ -1,15 +1,23 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 
 interface WindowShadeProps {
   title: string
   defaultOpen?: boolean
   children: React.ReactNode
   actionButton?: React.ReactNode
+  viewAllHref?: string
 }
 
-export default function WindowShade({ title, defaultOpen = false, children, actionButton }: WindowShadeProps) {
+export default function WindowShade({
+  title,
+  defaultOpen = false,
+  children,
+  actionButton,
+  viewAllHref,
+}: WindowShadeProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (
@@ -37,6 +45,16 @@ export default function WindowShade({ title, defaultOpen = false, children, acti
       </div>
       <div className={`sf-window-shade-content ${isOpen ? 'open' : ''}`}>
         {children}
+        {viewAllHref && (
+          <div className="mt-3 pt-2 border-t border-gray-200 flex justify-end">
+            <Link
+              href={viewAllHref}
+              className="text-sm font-medium text-primary-700 hover:text-primary-900"
+            >
+              View All
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   )

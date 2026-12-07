@@ -13,7 +13,7 @@ export async function GET(
     where: { id: params.id },
     include: {
       lineItems: { orderBy: { createdAt: 'asc' } },
-      rate: { select: { year: true } },
+      rate: { select: { year: true, footerText: true } },
     },
   })
   if (!invoice) return NextResponse.json({ error: 'Invoice not found' }, { status: 404 })
@@ -38,7 +38,7 @@ export async function PATCH(
       },
       include: {
         lineItems: { orderBy: { createdAt: 'asc' } },
-        rate: { select: { year: true } },
+        rate: { select: { year: true, footerText: true } },
       },
     })
     return NextResponse.json(invoice)

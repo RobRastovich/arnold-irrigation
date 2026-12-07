@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import WindowShade from '@/components/WindowShade'
+import { RELATED_LIST_PREVIEW, relatedListHref } from '@/lib/related-lists'
 
 export default function TransactionDetailPage() {
   const router = useRouter()
@@ -96,6 +97,11 @@ export default function TransactionDetailPage() {
             <WindowShade
               title={`Transaction Items (${transaction.items.length})`}
               defaultOpen={true}
+              viewAllHref={relatedListHref('transaction-items', {
+                parentId: transaction.id,
+                parentHref: `/admin/transactions/${transaction.id}`,
+                parentName: `Transaction #${transaction.transactionNumber}`,
+              })}
             >
               {transaction.items.length === 0 ? (
                 <p className="sf-field-value text-gray-500 text-center py-2">No items</p>
@@ -116,7 +122,7 @@ export default function TransactionDetailPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {transaction.items.map((item: any) => (
+                    {transaction.items.slice(0, RELATED_LIST_PREVIEW).map((item: any) => (
                       <tr key={item.id}>
                         <td>
                           <span className={`px-2 py-0.5 text-xs font-medium rounded ${

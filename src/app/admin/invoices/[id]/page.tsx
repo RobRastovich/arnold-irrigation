@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import AdminSidebar from '@/components/AdminSidebar'
+import Link from 'next/link'
+import { relatedListHref } from '@/lib/related-lists'
 
 const STATUS_OPTIONS = ['DRAFT', 'SENT', 'PAID', 'VOID']
 const STATUS_COLORS: Record<string, string> = {
@@ -200,12 +202,31 @@ export default function AssessmentDetailPage() {
                 </tr>
               </tfoot>
             </table>
+            <div className="print:hidden -mt-6 mb-8 flex justify-end">
+              <Link
+                href={relatedListHref('assessment-lines', {
+                  parentId: assessment.id,
+                  parentHref: `/admin/invoices/${assessment.id}`,
+                  parentName: assessment.invoiceNumber,
+                })}
+                className="text-sm font-medium text-primary-700 hover:text-primary-900"
+              >
+                View All
+              </Link>
+            </div>
 
-            {/* Notes */}
+            {/* Per-assessment notes */}
             {assessment.notes && (
               <div className="border-t border-gray-100 pt-4">
                 <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Notes</p>
-                <p className="text-sm text-gray-700">{assessment.notes}</p>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap">{assessment.notes}</p>
+              </div>
+            )}
+
+            {/* Rate schedule footer — printed on every assessment for this year */}
+            {assessment.rate?.footerText && (
+              <div className="border-t border-gray-300 mt-8 pt-4">
+                <p className="text-sm text-gray-800 whitespace-pre-wrap">{assessment.rate.footerText}</p>
               </div>
             )}
           </div>
