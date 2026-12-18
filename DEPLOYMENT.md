@@ -63,18 +63,39 @@ Ensure your RDS security group allows inbound traffic from:
 3. Configure DNS records as instructed by Amplify
 4. Enable SSL certificate (automatic)
 
+## Git workflow
+
+`main` is production. `development` is the Amplify sandbox. Direct pushes to either branch are blocked; changes land only through pull requests.
+
+1. Create a feature branch from up-to-date `main`:
+   ```bash
+   git checkout main
+   git pull
+   git checkout -b feature/your-change
+   ```
+2. Open a pull request **into `development`**. Merging it deploys the sandbox:
+   `https://development.dy2hpp2anstzb.amplifyapp.com`
+3. Verify the change on the sandbox.
+4. Open a pull request **into `main`** from the same feature branch (or from `development` if you are promoting everything that is already on sandbox). Merging it deploys production.
+
+Do not push commits straight to `main` or `development`. If `development` has other in-flight work you do not want in production, promote the **feature branch** to `main`, not the whole `development` branch.
+
 ## Environment-Specific Deployments
 
 ### Production
-- Branch: `main`
-- Environment variables as above
-- Custom domain
+- Git branch: `main`
+- Amplify branch stage: PRODUCTION
+- Database: production RDS database `arnold-irrigation`
+- URL: `https://main.dy2hpp2anstzb.amplifyapp.com`
+- Custom domain (if configured)
 
-### Staging
-- Create a separate branch (e.g., `staging`)
-- Amplify will auto-create a separate app instance
-- Use staging database or same database with different schema
-- URL: `https://staging.xxxxxx.amplifyapp.com`
+### Sandbox
+- Git branch: `development`
+- Amplify branch stage: DEVELOPMENT (same Amplify app, separate hosting environment)
+- Database: `arnold_irrigation_dev` on the same RDS instance (isolated from production data)
+- URL: `https://development.dy2hpp2anstzb.amplifyapp.com`
+- App-level Amplify env vars are shared (S3, AWS keys). The sandbox branch overrides `DATABASE_URL` and `JWT_SECRET`.
+- Auto-build is on for `development` and `main` only. Feature branches do not deploy unless you connect them.
 
 ## Troubleshooting
 
@@ -94,10 +115,10 @@ Ensure your RDS security group allows inbound traffic from:
 - Redeploy after adding new environment variables
 
 ## Continuous Deployment
-Every push to your connected branch will trigger automatic deployment. To control this:
-- Use pull requests for staging
-- Merge to main for production
-- Enable "Branch auto-deployment" settings in Amplify
+Amplify auto-builds only the connected `development` and `main` branches:
+- Merge to `development` → sandbox deploy
+- Merge to `main` → production deploy
+- Feature branches do not auto-deploy
 
 ## Monitoring
 - Amplify Console provides build logs and deployment history
