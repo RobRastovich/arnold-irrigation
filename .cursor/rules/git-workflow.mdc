@@ -1,0 +1,14 @@
+---
+description: Feature branches go through development (sandbox) then main (production). Never push directly to those branches.
+alwaysApply: true
+---
+
+# Git workflow
+
+- `main` is production. `development` is the Amplify sandbox.
+- Never commit or push directly to `main` or `development`. GitHub rulesets require a pull request.
+- Branch from up-to-date `main`: `feature/…` or `fix/…`.
+- Open a PR into `development` first. Merging deploys https://development.dy2hpp2anstzb.amplifyapp.com
+- After sandbox verification, open a PR into `main`. Merging deploys production.
+- If `development` contains other unreleased work, promote the feature branch to `main`, not the whole `development` branch.
+- Do not create commits on `main` even when asked to "just push it" — use a feature branch and PR.
