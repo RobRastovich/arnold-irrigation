@@ -5,6 +5,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import ListViewModal from '@/components/ListViewModal'
 import { sortItems, nextSortConfig, SortConfig } from '@/lib/sort-utils'
+import { containsWholeWord, matchesAnyWholeWord } from '@/lib/list-filters'
 
 export default function WeirBooksPage() {
   const [weirBooks, setWeirBooks] = useState<any[]>([])
@@ -78,9 +79,9 @@ export default function WeirBooksPage() {
           case 'not_equals':
             return String(value).toLowerCase() !== filterValue.toLowerCase()
           case 'contains':
-            return String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return containsWholeWord(value, filterValue)
           case 'not_contains':
-            return !String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return !containsWholeWord(value, filterValue)
           case 'greater_than':
             return Number(value) > Number(filterValue)
           case 'less_than':
@@ -104,12 +105,8 @@ export default function WeirBooksPage() {
     }
 
     if (searchTerm) {
-      const term = searchTerm.toLowerCase()
-      result = result.filter(
-        (wb) =>
-          wb.weirNumber.toLowerCase().includes(term) ||
-          wb.canal.toLowerCase().includes(term) ||
-          String(wb.weirLocation).includes(term)
+      result = result.filter((wb) =>
+        matchesAnyWholeWord(searchTerm, wb.weirNumber, wb.canal, wb.weirLocation)
       )
     }
 

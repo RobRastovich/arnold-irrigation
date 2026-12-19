@@ -6,7 +6,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import ListViewModal from '@/components/ListViewModal'
 import { sortItems, nextSortConfig, SortConfig } from '@/lib/sort-utils'
-import { applyFilters } from '@/lib/list-filters'
+import { applyFilters, matchesAnyWholeWord } from '@/lib/list-filters'
 
 function personName(user: { firstName?: string; lastName?: string } | null | undefined, empty = '') {
   if (!user) return empty
@@ -107,10 +107,8 @@ export default function TicketsPage() {
 
     // Apply search term
     if (searchTerm) {
-      result = result.filter(
-        (ticket) =>
-          ticket.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          String(ticket.ticketNumber).includes(searchTerm.toLowerCase())
+      result = result.filter((ticket) =>
+        matchesAnyWholeWord(searchTerm, ticket.title, ticket.ticketNumber)
       )
     }
 

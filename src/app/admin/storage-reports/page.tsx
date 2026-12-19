@@ -5,6 +5,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import ListViewModal from '@/components/ListViewModal'
 import { sortItems, nextSortConfig, SortConfig } from '@/lib/sort-utils'
+import { containsWholeWord, matchesAnyWholeWord } from '@/lib/list-filters'
 
 const STATUS_COLORS: Record<string, string> = {
   DRAFT: 'bg-gray-100 text-gray-700',
@@ -83,9 +84,9 @@ export default function StorageReportsPage() {
           case 'not_equals':
             return String(value).toLowerCase() !== filterValue.toLowerCase()
           case 'contains':
-            return String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return containsWholeWord(value, filterValue)
           case 'not_contains':
-            return !String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return !containsWholeWord(value, filterValue)
           case 'greater_than':
             return Number(value) > Number(filterValue)
           case 'less_than':
@@ -104,12 +105,8 @@ export default function StorageReportsPage() {
     let result = reports
     if (selectedView?.filters?.length) result = applyFilters(result, selectedView.filters)
     if (searchTerm) {
-      const term = searchTerm.toLowerCase()
-      result = result.filter(
-        (r) =>
-          String(r.waterYear).includes(term) ||
-          (r.period || '').toLowerCase().includes(term) ||
-          (r.status || '').toLowerCase().includes(term)
+      result = result.filter((r) =>
+        matchesAnyWholeWord(searchTerm, r.waterYear, r.period, r.status)
       )
     }
     return sortItems(result, sortConfig)

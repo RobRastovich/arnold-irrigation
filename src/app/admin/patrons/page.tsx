@@ -6,6 +6,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import ListViewModal from '@/components/ListViewModal'
 import { sortItems, nextSortConfig, SortConfig } from '@/lib/sort-utils'
+import { containsWholeWord, matchesAnyWholeWord } from '@/lib/list-filters'
 
 export default function PatronsPage() {
   const router = useRouter()
@@ -104,9 +105,9 @@ export default function PatronsPage() {
           case 'not_equals':
             return String(value).toLowerCase() !== filterValue.toLowerCase()
           case 'contains':
-            return String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return containsWholeWord(value, filterValue)
           case 'not_contains':
-            return !String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return !containsWholeWord(value, filterValue)
           case 'greater_than':
             return Number(value) > Number(filterValue)
           case 'less_than':
@@ -132,16 +133,18 @@ export default function PatronsPage() {
 
     // Apply search term
     if (searchTerm) {
-      const term = searchTerm.toLowerCase()
-      result = result.filter(
-        (patron) =>
-          (patron.accountNumber ?? '').toLowerCase().includes(term) ||
-          (patron.firstName ?? '').toLowerCase().includes(term) ||
-          (patron.lastName ?? '').toLowerCase().includes(term) ||
-          (patron.primaryEmail ?? '').toLowerCase().includes(term) ||
-          (patron.serviceStreet ?? '').toLowerCase().includes(term) ||
-          (patron.serviceCity ?? '').toLowerCase().includes(term) ||
-          (patron.serviceZip ?? '').toLowerCase().includes(term)
+      result = result.filter((patron) =>
+        matchesAnyWholeWord(
+          searchTerm,
+          patron.accountNumber,
+          patron.firstName,
+          patron.lastName,
+          `${patron.firstName ?? ''} ${patron.lastName ?? ''}`,
+          patron.primaryEmail,
+          patron.serviceStreet,
+          patron.serviceCity,
+          patron.serviceZip
+        )
       )
     }
 
