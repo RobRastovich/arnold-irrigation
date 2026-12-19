@@ -6,6 +6,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import ListViewModal from '@/components/ListViewModal'
 import { sortItems, nextSortConfig, SortConfig } from '@/lib/sort-utils'
+import { containsWholeWord, matchesAnyWholeWord } from '@/lib/list-filters'
 
 export default function UsersPage() {
   const router = useRouter()
@@ -90,9 +91,9 @@ export default function UsersPage() {
           case 'not_equals':
             return String(value).toLowerCase() !== filterValue.toLowerCase()
           case 'contains':
-            return String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return containsWholeWord(value, filterValue)
           case 'not_contains':
-            return !String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return !containsWholeWord(value, filterValue)
           case 'greater_than':
             return Number(value) > Number(filterValue)
           case 'less_than':
@@ -118,11 +119,14 @@ export default function UsersPage() {
 
     // Apply search term
     if (searchTerm) {
-      result = result.filter(
-        (user) =>
-          user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchTerm.toLowerCase())
+      result = result.filter((user) =>
+        matchesAnyWholeWord(
+          searchTerm,
+          user.firstName,
+          user.lastName,
+          `${user.firstName ?? ''} ${user.lastName ?? ''}`,
+          user.email
+        )
       )
     }
 

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { containsWholeWord, matchesAnyWholeWord } from '@/lib/list-filters'
 
 function WeirBooksPrintContent() {
   const searchParams = useSearchParams()
@@ -48,8 +49,8 @@ function WeirBooksPrintContent() {
             switch (f.operator) {
               case 'equals': return val.toLowerCase() === f.value.toLowerCase()
               case 'not_equals': return val.toLowerCase() !== f.value.toLowerCase()
-              case 'contains': return val.toLowerCase().includes(f.value.toLowerCase())
-              case 'not_contains': return !val.toLowerCase().includes(f.value.toLowerCase())
+              case 'contains': return containsWholeWord(val, f.value)
+              case 'not_contains': return !containsWholeWord(val, f.value)
               case 'greater_than': return Number(val) > Number(f.value)
               case 'less_than': return Number(val) < Number(f.value)
               case 'greater_equal': return Number(val) >= Number(f.value)
@@ -62,11 +63,7 @@ function WeirBooksPrintContent() {
 
       // Apply search term
       if (searchTerm) {
-        const term = searchTerm.toLowerCase()
-        data = data.filter((wb: any) =>
-          wb.canal.toLowerCase().includes(term) ||
-          String(wb.weirLocation).includes(term)
-        )
+        data = data.filter((wb: any) => matchesAnyWholeWord(searchTerm, wb.canal, wb.weirLocation))
       }
 
       setWeirBooks(data)

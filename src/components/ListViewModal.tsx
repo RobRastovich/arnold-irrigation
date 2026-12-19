@@ -31,8 +31,8 @@ interface ListViewModalProps {
 const OPERATORS = [
   { value: 'equals', label: 'Equals' },
   { value: 'not_equals', label: 'Not Equals' },
-  { value: 'contains', label: 'Contains' },
-  { value: 'not_contains', label: 'Does Not Contain' },
+  { value: 'contains', label: 'Contains word' },
+  { value: 'not_contains', label: 'Does not contain word' },
   { value: 'greater_than', label: 'Greater Than' },
   { value: 'less_than', label: 'Less Than' },
   { value: 'greater_equal', label: 'Greater or Equal' },

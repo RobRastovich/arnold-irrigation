@@ -7,8 +7,8 @@ export interface ListFilter {
 export const FILTER_OPERATORS = [
   { value: 'equals', label: 'Equals' },
   { value: 'not_equals', label: 'Not Equals' },
-  { value: 'contains', label: 'Contains' },
-  { value: 'not_contains', label: 'Does Not Contain' },
+  { value: 'contains', label: 'Contains word' },
+  { value: 'not_contains', label: 'Does not contain word' },
   { value: 'greater_than', label: 'Greater Than' },
   { value: 'less_than', label: 'Less Than' },
   { value: 'greater_equal', label: 'Greater or Equal' },
@@ -21,6 +21,25 @@ function normalizeFilterText(value: unknown): string {
     .replace(/_/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** True when `needle` appears in `haystack` as a whole word or whole phrase, not a partial token. */
+export function containsWholeWord(haystack: unknown, needle: unknown): boolean {
+  const text = normalizeFilterText(haystack)
+  const query = normalizeFilterText(needle)
+  if (!query) return true
+  const pattern = new RegExp(`(?:^|[^a-z0-9])${escapeRegex(query)}(?:[^a-z0-9]|$)`)
+  return pattern.test(text)
+}
+
+export function matchesAnyWholeWord(query: unknown, ...values: unknown[]): boolean {
+  const q = normalizeFilterText(query)
+  if (!q) return true
+  return values.some((value) => containsWholeWord(value, q))
 }
 
 export function applyFilters<T>(
@@ -41,9 +60,9 @@ export function applyFilters<T>(
         case 'not_equals':
           return left !== right
         case 'contains':
-          return left.includes(right)
+          return containsWholeWord(left, right)
         case 'not_contains':
-          return !left.includes(right)
+          return !containsWholeWord(left, right)
         case 'greater_than':
           return Number(value) > Number(filter.value)
         case 'less_than':
@@ -65,7 +84,7 @@ export function matchesSearch<T>(
   getValue: (item: T, field: string) => unknown,
   fields: string[]
 ): boolean {
-  const query = search.trim().toLowerCase()
+  const query = search.trim()
   if (!query) return true
-  return fields.some((field) => String(getValue(item, field) ?? '').toLowerCase().includes(query))
+  return fields.some((field) => containsWholeWord(getValue(item, field), query))
 }

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import ListViewModal from '@/components/ListViewModal'
 import { nextSortConfig, sortItems, SortConfig } from '@/lib/sort-utils'
+import { containsWholeWord, matchesAnyWholeWord } from '@/lib/list-filters'
 
 type Scheduler = { id: string; scheduleId: number; scheduledTime: string; type: string; status: string; description: string }
 const columns = [{ id: 'scheduleId', label: 'Schedule ID' }, { id: 'scheduledTime', label: 'Scheduled Time' }, { id: 'type', label: 'Type' }, { id: 'status', label: 'Status' }, { id: 'description', label: 'Description' }]
@@ -38,10 +39,10 @@ export default function SchedulersPage() {
     if (!filter.field || filter.value === '') return true
     const value = filter.field === 'scheduledTime' ? new Date(item.scheduledTime).toLocaleString() : String(item[filter.field as keyof Scheduler] ?? '')
     const target = filter.value.toLowerCase()
-    switch (filter.operator) { case 'equals': return value.toLowerCase() === target; case 'not_equals': return value.toLowerCase() !== target; case 'contains': return value.toLowerCase().includes(target); case 'not_contains': return !value.toLowerCase().includes(target); case 'greater_than': return Number(value) > Number(filter.value); case 'less_than': return Number(value) < Number(filter.value); case 'greater_equal': return Number(value) >= Number(filter.value); case 'less_equal': return Number(value) <= Number(filter.value); default: return true }
+    switch (filter.operator) { case 'equals': return value.toLowerCase() === target; case 'not_equals': return value.toLowerCase() !== target; case 'contains': return containsWholeWord(value, target); case 'not_contains': return !containsWholeWord(value, target); case 'greater_than': return Number(value) > Number(filter.value); case 'less_than': return Number(value) < Number(filter.value); case 'greater_equal': return Number(value) >= Number(filter.value); case 'less_equal': return Number(value) <= Number(filter.value); default: return true }
   }))
   const visibleColumns = selectedView?.columns || columns.map((column) => column.id)
-  const filteredItems = sortItems(items.filter((item) => (!selectedView?.filters?.length || applyFilters([item], selectedView.filters).length > 0) && `${item.scheduleId} ${item.type} ${item.status} ${item.description} ${new Date(item.scheduledTime).toLocaleString()}`.toLowerCase().includes(searchTerm.toLowerCase())), sortConfig)
+  const filteredItems = sortItems(items.filter((item) => (!selectedView?.filters?.length || applyFilters([item], selectedView.filters).length > 0) && matchesAnyWholeWord(searchTerm, item.scheduleId, item.type, item.status, item.description, new Date(item.scheduledTime).toLocaleString())), sortConfig)
   const saveView = async (view: { id?: string; name: string; columns: string[]; filters: any[]; isDefault: boolean }) => {
     const response = await fetch(view.id ? `/api/admin/list-views/${view.id}` : '/api/admin/list-views', { method: view.id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` }, body: JSON.stringify({ ...view, entityType: 'scheduler' }) })
     if (!response.ok) throw new Error((await response.json()).error || 'Failed to save list view')

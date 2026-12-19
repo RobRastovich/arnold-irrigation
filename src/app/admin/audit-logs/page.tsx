@@ -7,6 +7,7 @@ import AdminSidebar from '@/components/AdminSidebar'
 import ListViewModal from '@/components/ListViewModal'
 import { formatDateTimeInTimezone } from '@/lib/date-utils'
 import { sortItems, nextSortConfig, SortConfig } from '@/lib/sort-utils'
+import { containsWholeWord } from '@/lib/list-filters'
 
 export default function AuditLogsPage() {
   const router = useRouter()
@@ -116,9 +117,9 @@ export default function AuditLogsPage() {
           case 'not_equals':
             return String(value).toLowerCase() !== filterValue.toLowerCase()
           case 'contains':
-            return String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return containsWholeWord(value, filterValue)
           case 'not_contains':
-            return !String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return !containsWholeWord(value, filterValue)
           case 'greater_than':
             return Number(value) > Number(filterValue)
           case 'less_than':
@@ -144,7 +145,7 @@ export default function AuditLogsPage() {
 
     // Apply manual filters
     if (filter.tableName) {
-      result = result.filter((log) => log.tableName.toLowerCase().includes(filter.tableName.toLowerCase()))
+      result = result.filter((log) => containsWholeWord(log.tableName, filter.tableName))
     }
     if (filter.recordId) {
       result = result.filter((log) => log.recordId === filter.recordId)

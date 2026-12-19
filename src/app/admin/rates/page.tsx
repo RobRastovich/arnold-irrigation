@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
+import { matchesAnyWholeWord } from '@/lib/list-filters'
 
 export default function RatesPage() {
   const [rates, setRates] = useState<any[]>([])
@@ -52,7 +53,7 @@ export default function RatesPage() {
     }
   }
 
-  const filtered = rates.filter((r) => String(r.year).includes(searchTerm))
+  const filtered = rates.filter((r) => matchesAnyWholeWord(searchTerm, r.year))
 
   return (
     <div className="min-h-screen bg-gray-100 flex">
