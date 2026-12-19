@@ -10,7 +10,7 @@ const MENU_GROUPS: { id: string; label: string; keys: string[] }[] = [
   { id: 'operations', label: 'Operations', keys: ['weir-books', 'storage-reports'] },
   { id: 'website', label: 'Website', keys: ['pages', 'navigation'] },
   { id: 'support', label: 'Support', keys: ['tickets', 'schedulers'] },
-  { id: 'system', label: 'System', keys: ['audit-logs', 'users', 'features'] },
+  { id: 'system', label: 'System', keys: ['audit-logs', 'users', 'features', 'sandbox'] },
 ]
 
 type MenuItem = {

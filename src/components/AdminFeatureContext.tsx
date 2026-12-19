@@ -78,7 +78,7 @@ export function AdminFeatureProvider({ children }: { children: React.ReactNode }
 
     const required = featureKeyForPath(pathname)
     if (!required) return
-    if (required === 'features') {
+    if (required === 'features' || required === 'sandbox') {
       if (role !== 'ADMIN') router.push(firstAllowedHref(featureKeys, false))
       return
     }
@@ -88,7 +88,7 @@ export function AdminFeatureProvider({ children }: { children: React.ReactNode }
   }, [loading, pathname, featureKeys, role, router])
 
   const hasFeature = (key: string) => {
-    if (key === 'features') return role === 'ADMIN'
+    if (key === 'features' || key === 'sandbox') return role === 'ADMIN'
     return featureKeys.includes(key)
   }
 
@@ -115,6 +115,7 @@ export function visibleAdminMenuItems(featureKeys: string[], role: string | null
 
   if (role === 'ADMIN') {
     items.push({ name: 'Features', icon: '⚙️', href: '/admin/features', key: 'features' })
+    items.push({ name: 'Sandbox', icon: '🧪', href: '/admin/sandbox', key: 'sandbox' })
   }
 
   return items

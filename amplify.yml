@@ -13,6 +13,7 @@ frontend:
         - echo "APP_AWS_ACCESS_KEY_ID=$APP_AWS_ACCESS_KEY_ID" >> .env.production
         - echo "APP_AWS_SECRET_ACCESS_KEY=$APP_AWS_SECRET_ACCESS_KEY" >> .env.production
         - echo "APP_AWS_S3_BUCKET=$APP_AWS_S3_BUCKET" >> .env.production
+        - echo "PRODUCTION_DATABASE_URL=$PRODUCTION_DATABASE_URL" >> .env.production
         - npx prisma db push
         - npm run build
   artifacts:
