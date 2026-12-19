@@ -1,12 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-
-const CHARGE_TYPES = [
-  { value: 'TAXLOT', label: 'Tax Lot' },
-  { value: 'ACRE_OF_WATER', label: 'Acre of Water' },
-  { value: 'PER_SEASON', label: 'Per Season' },
-]
+import { CHARGE_TYPES } from '@/lib/charge-types'
 
 interface AddRateItemModalProps {
   isOpen: boolean
@@ -151,6 +146,11 @@ export default function AddRateItemModal({
                 <option key={ct.value} value={ct.value}>{ct.label}</option>
               ))}
             </select>
+            {chargeType === 'PER_HEADGATE' && (
+              <p className="mt-1 text-xs text-gray-500">
+                Quantity is the number of unique canal/gate values on the patron&apos;s turnouts.
+              </p>
+            )}
           </div>
 
           <div>

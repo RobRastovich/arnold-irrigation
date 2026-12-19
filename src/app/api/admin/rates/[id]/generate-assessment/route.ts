@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { authenticateRequest } from '@/lib/api-auth'
+import { countHeadgates } from '@/lib/charge-types'
 
 async function nextInvoiceNumber(): Promise<string> {
   const latest = await prisma.invoice.findFirst({
@@ -49,6 +50,8 @@ export async function POST(
         select: {
           taxLotNumber: true,
           acresOwned: true,
+          canal: true,
+          gate: true,
         },
       },
     },
@@ -63,11 +66,13 @@ export async function POST(
   for (const patron of patrons) {
     // Compute patron-level quantities
     const distinctTaxLots = new Set(
-      patron.turnouts.map((t: { taxLotNumber: string; acresOwned: number }) => t.taxLotNumber).filter(Boolean)
+      patron.turnouts.map((t) => t.taxLotNumber).filter(Boolean)
     ).size
     const totalAcresOwned = patron.turnouts.reduce(
-      (sum: number, t: { taxLotNumber: string; acresOwned: number }) => sum + (t.acresOwned ?? 0), 0
+      (sum, t) => sum + (t.acresOwned ?? 0),
+      0
     )
+    const headgateCount = countHeadgates(patron.turnouts)
 
     // Build line items
     const lineItems: {
@@ -90,6 +95,8 @@ export async function POST(
         qty = totalAcresOwned
       } else if (rateItem.chargeType === 'PER_SEASON') {
         qty = 1
+      } else if (rateItem.chargeType === 'PER_HEADGATE') {
+        qty = headgateCount
       }
 
       if (qty === 0 && rateItem.chargeType !== 'PER_SEASON') continue

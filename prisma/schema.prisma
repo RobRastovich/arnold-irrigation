@@ -400,6 +400,7 @@ enum ChargeType {
   TAXLOT
   ACRE_OF_WATER
   PER_SEASON
+  PER_HEADGATE
 }
 
 model RateType {

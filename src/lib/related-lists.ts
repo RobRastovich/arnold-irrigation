@@ -1,3 +1,5 @@
+import { CHARGE_TYPE_LABELS } from '@/lib/charge-types'
+
 export const RELATED_LIST_PREVIEW = 5
 
 export interface RelatedListColumn {
@@ -156,6 +158,7 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     title: 'Turnouts',
     columns: [
       { id: 'canalGate', label: 'Canal/Gate' },
+      { id: 'use', label: 'Use' },
       { id: 'taxLotNumber', label: 'Tax Lot' },
       { id: 'deliveredAcres', label: 'Delivered Acres' },
       { id: 'acresOwned', label: 'Acres Owned' },
@@ -332,6 +335,7 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     },
     getValue: (row, columnId) => {
       if (columnId === 'rateType') return row.rateType?.name || ''
+      if (columnId === 'chargeType') return CHARGE_TYPE_LABELS[row.chargeType] || row.chargeType || ''
       if (columnId === 'assessment') return row.assessment ?? ''
       return row[columnId] ?? ''
     },
@@ -351,7 +355,10 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
       const assessment = await authGet(`/api/admin/invoices/${ctx.parentId}`, token)
       return assessment.lineItems || []
     },
-    getValue: (row, columnId) => row[columnId] ?? '',
+    getValue: (row, columnId) => {
+      if (columnId === 'chargeType') return CHARGE_TYPE_LABELS[row.chargeType] || row.chargeType || ''
+      return row[columnId] ?? ''
+    },
   },
 }
 

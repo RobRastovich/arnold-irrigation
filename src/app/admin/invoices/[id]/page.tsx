@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation'
 import AdminSidebar from '@/components/AdminSidebar'
 import Link from 'next/link'
 import { relatedListHref } from '@/lib/related-lists'
+import { CHARGE_TYPE_LABELS } from '@/lib/charge-types'
 
 const STATUS_OPTIONS = ['DRAFT', 'SENT', 'PAID', 'VOID']
 const STATUS_COLORS: Record<string, string> = {
@@ -12,11 +13,6 @@ const STATUS_COLORS: Record<string, string> = {
   SENT: 'bg-blue-100 text-blue-700',
   PAID: 'bg-green-100 text-green-700',
   VOID: 'bg-red-100 text-red-600',
-}
-const CHARGE_TYPE_LABELS: Record<string, string> = {
-  TAXLOT: 'Tax Lot',
-  ACRE_OF_WATER: 'Acre of Water',
-  PER_SEASON: 'Per Season',
 }
 
 export default function AssessmentDetailPage() {

@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
+import { matchesAnyWholeWord } from '@/lib/list-filters'
 
 const STATUS_COLORS: Record<string, string> = {
   DRAFT: 'bg-gray-100 text-gray-700',
@@ -41,15 +42,16 @@ function AssessmentsContent() {
     }
   }
 
-  const filtered = assessments.filter((inv) => {
-    if (!search) return true
-    const s = search.toLowerCase()
-    return (
-      inv.invoiceNumber?.toLowerCase().includes(s) ||
-      inv.accountNumber?.toLowerCase().includes(s) ||
-      `${inv.firstName} ${inv.lastName}`.toLowerCase().includes(s)
+  const filtered = assessments.filter((inv) =>
+    matchesAnyWholeWord(
+      search,
+      inv.invoiceNumber,
+      inv.accountNumber,
+      inv.firstName,
+      inv.lastName,
+      `${inv.firstName ?? ''} ${inv.lastName ?? ''}`
     )
-  })
+  )
 
   const totalAmount = filtered.reduce((sum, inv) => sum + Number(inv.totalAmount), 0)
 

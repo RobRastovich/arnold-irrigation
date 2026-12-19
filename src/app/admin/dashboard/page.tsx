@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
+import AdminEnvBadge from '@/components/AdminEnvBadge'
 
 export default function AdminDashboardPage() {
   const router = useRouter()
@@ -52,6 +53,9 @@ export default function AdminDashboardPage() {
             <div className="text-right">
               <p className="font-medium text-gray-900">{user.firstName} {user.lastName}</p>
               <p className="text-sm text-gray-500">{user.role}</p>
+              <div className="mt-1 flex justify-end">
+                <AdminEnvBadge />
+              </div>
             </div>
             <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
               <span className="text-primary-600 font-semibold">

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { authenticateRequest } from '@/lib/api-auth'
+import { isChargeType } from '@/lib/charge-types'
 
 export async function PUT(
   request: NextRequest,
@@ -11,6 +12,9 @@ export async function PUT(
 
   try {
     const { rateTypeId, rateCode, chargeType, assessment } = await request.json()
+    if (chargeType !== undefined && !isChargeType(chargeType)) {
+      return NextResponse.json({ error: 'Invalid charge type' }, { status: 400 })
+    }
 
     const item = await prisma.rateItem.update({
       where: { id: params.itemId },

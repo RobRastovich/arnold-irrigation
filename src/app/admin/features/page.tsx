@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
+import { matchesAnyWholeWord } from '@/lib/list-filters'
 
 export default function FeaturesPage() {
   const [features, setFeatures] = useState<any[]>([])
@@ -33,8 +34,7 @@ export default function FeaturesPage() {
   }
 
   const filtered = features.filter((feature) =>
-    feature.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    feature.key.toLowerCase().includes(searchTerm.toLowerCase())
+    matchesAnyWholeWord(searchTerm, feature.name, feature.key)
   )
 
   return (
