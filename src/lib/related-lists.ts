@@ -158,6 +158,7 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     title: 'Turnouts',
     columns: [
       { id: 'canalGate', label: 'Canal/Gate' },
+      { id: 'use', label: 'Use' },
       { id: 'taxLotNumber', label: 'Tax Lot' },
       { id: 'deliveredAcres', label: 'Delivered Acres' },
       { id: 'acresOwned', label: 'Acres Owned' },

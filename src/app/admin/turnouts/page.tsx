@@ -13,6 +13,7 @@ interface Turnout {
   accountNumber: string
   canal: string
   gate: string
+  use?: string
   deliveredAcres: number
   acresOwned: number
   taxLotNumber: string
@@ -41,6 +42,7 @@ export default function TurnoutsPage() {
     { id: 'accountNumber', label: 'Account #' },
     { id: 'patronName', label: 'Patron' },
     { id: 'canalGate', label: 'Canal/Gate' },
+    { id: 'use', label: 'Use' },
     { id: 'deliveredAcres', label: 'Delivered Acres' },
     { id: 'acresOwned', label: 'Acres Owned' },
     { id: 'taxLotNumber', label: 'Tax Lot' },
@@ -144,6 +146,7 @@ export default function TurnoutsPage() {
           turnout.accountNumber,
           turnout.canal,
           turnout.gate,
+          turnout.use,
           turnout.patron?.firstName,
           turnout.patron?.lastName,
           `${turnout.patron?.firstName ?? ''} ${turnout.patron?.lastName ?? ''}`
@@ -260,6 +263,8 @@ export default function TurnoutsPage() {
             {turnout.canal} - {turnout.gate}
           </Link>
         )
+      case 'use':
+        return turnout.use || '-'
       case 'deliveredAcres':
         return turnout.deliveredAcres.toFixed(2)
       case 'acresOwned':
