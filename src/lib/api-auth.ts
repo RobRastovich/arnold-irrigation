@@ -20,7 +20,7 @@ export async function authenticateRequest(request: NextRequest): Promise<Authent
 
     const featureKey = featureKeyForPath(request.nextUrl.pathname)
     if (!featureKey) return payload
-    if (featureKey === 'features') {
+    if (featureKey === 'features' || featureKey === 'sandbox') {
       return payload.role === 'ADMIN' ? payload : null
     }
 
