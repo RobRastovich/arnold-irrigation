@@ -6,6 +6,7 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import ListViewModal from '@/components/ListViewModal'
 import { sortItems, nextSortConfig, SortConfig } from '@/lib/sort-utils'
+import { containsWholeWord, matchesAnyWholeWord } from '@/lib/list-filters'
 
 interface Turnout {
   id: string
@@ -109,9 +110,9 @@ export default function TurnoutsPage() {
           case 'not_equals':
             return String(value).toLowerCase() !== filterValue.toLowerCase()
           case 'contains':
-            return String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return containsWholeWord(value, filterValue)
           case 'not_contains':
-            return !String(value).toLowerCase().includes(filterValue.toLowerCase())
+            return !containsWholeWord(value, filterValue)
           case 'greater_than':
             return Number(value) > Number(filterValue)
           case 'less_than':
@@ -137,13 +138,16 @@ export default function TurnoutsPage() {
 
     // Apply search term
     if (searchTerm) {
-      result = result.filter(
-        (turnout) =>
-          turnout.accountNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          turnout.canal.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          turnout.gate.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (turnout.patron?.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) || false) ||
-          (turnout.patron?.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) || false)
+      result = result.filter((turnout) =>
+        matchesAnyWholeWord(
+          searchTerm,
+          turnout.accountNumber,
+          turnout.canal,
+          turnout.gate,
+          turnout.patron?.firstName,
+          turnout.patron?.lastName,
+          `${turnout.patron?.firstName ?? ''} ${turnout.patron?.lastName ?? ''}`
+        )
       )
     }
 

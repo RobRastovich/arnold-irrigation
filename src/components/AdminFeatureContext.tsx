@@ -3,10 +3,12 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { FEATURE_CATALOG, featureKeyForPath, firstAllowedHref } from '@/lib/features'
+import type { AppEnvironment } from '@/lib/sandbox-db'
 
 interface AdminFeatureContextValue {
   featureKeys: string[]
   role: string | null
+  environment: AppEnvironment | null
   loading: boolean
   refreshFeatures: () => Promise<void>
   hasFeature: (key: string) => boolean
@@ -15,6 +17,7 @@ interface AdminFeatureContextValue {
 const AdminFeatureContext = createContext<AdminFeatureContextValue>({
   featureKeys: [],
   role: null,
+  environment: null,
   loading: true,
   refreshFeatures: async () => {},
   hasFeature: () => false,
@@ -29,6 +32,7 @@ export function AdminFeatureProvider({ children }: { children: React.ReactNode }
   const router = useRouter()
   const [featureKeys, setFeatureKeys] = useState<string[]>([])
   const [role, setRole] = useState<string | null>(null)
+  const [environment, setEnvironment] = useState<AppEnvironment | null>(null)
   const [loading, setLoading] = useState(true)
 
   const refreshFeatures = async () => {
@@ -36,6 +40,7 @@ export function AdminFeatureProvider({ children }: { children: React.ReactNode }
     if (!token) {
       setFeatureKeys([])
       setRole(null)
+      setEnvironment(null)
       setLoading(false)
       return
     }
@@ -47,11 +52,13 @@ export function AdminFeatureProvider({ children }: { children: React.ReactNode }
       if (!response.ok) {
         setFeatureKeys([])
         setRole(null)
+        setEnvironment(null)
         return
       }
       const data = await response.json()
       setFeatureKeys(data.featureKeys || [])
       setRole(data.role || null)
+      setEnvironment(data.environment === 'development' || data.environment === 'production' ? data.environment : null)
     } catch (error) {
       console.error('Error fetching features:', error)
     } finally {
@@ -93,7 +100,7 @@ export function AdminFeatureProvider({ children }: { children: React.ReactNode }
   }
 
   return (
-    <AdminFeatureContext.Provider value={{ featureKeys, role, loading, refreshFeatures, hasFeature }}>
+    <AdminFeatureContext.Provider value={{ featureKeys, role, environment, loading, refreshFeatures, hasFeature }}>
       {children}
     </AdminFeatureContext.Provider>
   )

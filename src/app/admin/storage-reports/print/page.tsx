@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { AGREEMENT_DISCLAIMER, districtLabel, priorityLabel, reservoirLabel } from '@/lib/storage-report/constants'
+import { containsWholeWord, matchesAnyWholeWord } from '@/lib/list-filters'
 
 function fmt(n?: number | null) {
   if (n == null || Number.isNaN(Number(n))) return ''
@@ -53,7 +54,7 @@ function StorageReportsPrintContent() {
                   const val = String(item[f.field] ?? '')
                   switch (f.operator) {
                     case 'equals': return val.toLowerCase() === f.value.toLowerCase()
-                    case 'contains': return val.toLowerCase().includes(f.value.toLowerCase())
+                    case 'contains': return containsWholeWord(val, f.value)
                     default: return true
                   }
                 })
@@ -62,10 +63,7 @@ function StorageReportsPrintContent() {
           }
         }
         if (searchTerm) {
-          const term = searchTerm.toLowerCase()
-          data = data.filter((r: any) =>
-            String(r.waterYear).includes(term) || (r.period || '').toLowerCase().includes(term)
-          )
+          data = data.filter((r: any) => matchesAnyWholeWord(searchTerm, r.waterYear, r.period))
         }
         setReports(data)
       } finally {

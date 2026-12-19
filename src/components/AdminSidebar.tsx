@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAdminFeatures, visibleAdminMenuItems } from '@/components/AdminFeatureContext'
+import AdminEnvBadge from '@/components/AdminEnvBadge'
 
 const MENU_GROUPS: { id: string; label: string; keys: string[] }[] = [
   { id: 'office', label: 'Office', keys: ['patrons', 'turnouts', 'rates', 'invoices'] },
@@ -139,6 +140,9 @@ export default function AdminSidebar() {
             style={{ width: '168px', height: 'auto' }}
           />
           <p className="text-xs text-gray-400 pl-1">Admin Portal</p>
+          <div className="pl-1 mt-1">
+            <AdminEnvBadge variant="dark" />
+          </div>
         </div>
         <button
           type="button"
@@ -200,6 +204,9 @@ export default function AdminSidebar() {
           </svg>
         </button>
         <img src="/AquaCore.png" alt="AquaCore" className="h-7 w-auto" />
+        <div className="ml-auto pr-2">
+          <AdminEnvBadge variant="dark" />
+        </div>
       </div>
 
       {drawerOpen && (
