@@ -15,6 +15,14 @@ export const FILTER_OPERATORS = [
   { value: 'less_equal', label: 'Less or Equal' },
 ]
 
+function normalizeFilterText(value: unknown): string {
+  return String(value ?? '')
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function applyFilters<T>(
   items: T[],
   filters: ListFilter[],
@@ -24,25 +32,26 @@ export function applyFilters<T>(
     filters.every((filter) => {
       if (!filter.field || filter.value === '') return true
       const value = getValue(item, filter.field)
-      const filterValue = filter.value
+      const left = normalizeFilterText(value)
+      const right = normalizeFilterText(filter.value)
 
       switch (filter.operator) {
         case 'equals':
-          return String(value ?? '').toLowerCase() === filterValue.toLowerCase()
+          return left === right
         case 'not_equals':
-          return String(value ?? '').toLowerCase() !== filterValue.toLowerCase()
+          return left !== right
         case 'contains':
-          return String(value ?? '').toLowerCase().includes(filterValue.toLowerCase())
+          return left.includes(right)
         case 'not_contains':
-          return !String(value ?? '').toLowerCase().includes(filterValue.toLowerCase())
+          return !left.includes(right)
         case 'greater_than':
-          return Number(value) > Number(filterValue)
+          return Number(value) > Number(filter.value)
         case 'less_than':
-          return Number(value) < Number(filterValue)
+          return Number(value) < Number(filter.value)
         case 'greater_equal':
-          return Number(value) >= Number(filterValue)
+          return Number(value) >= Number(filter.value)
         case 'less_equal':
-          return Number(value) <= Number(filterValue)
+          return Number(value) <= Number(filter.value)
         default:
           return true
       }

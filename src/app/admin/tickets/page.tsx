@@ -6,6 +6,26 @@ import Link from 'next/link'
 import AdminSidebar from '@/components/AdminSidebar'
 import ListViewModal from '@/components/ListViewModal'
 import { sortItems, nextSortConfig, SortConfig } from '@/lib/sort-utils'
+import { applyFilters } from '@/lib/list-filters'
+
+function personName(user: { firstName?: string; lastName?: string } | null | undefined, empty = '') {
+  if (!user) return empty
+  return `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || empty
+}
+
+function getTicketFilterValue(ticket: any, field: string) {
+  switch (field) {
+    case 'assignedTo':
+      return personName(ticket.assignedToUser, 'Unassigned')
+    case 'createdBy':
+      return personName(ticket.createdByUser, 'Unknown')
+    case 'type':
+    case 'status':
+      return String(ticket[field] ?? '').replace(/_/g, ' ')
+    default:
+      return ticket[field] ?? ''
+  }
+}
 
 export default function TicketsPage() {
   const router = useRouter()
@@ -77,43 +97,12 @@ export default function TicketsPage() {
     }
   }
 
-  const applyFilters = (tickets: any[], filters: any[]) => {
-    return tickets.filter((ticket) => {
-      return filters.every((filter) => {
-        if (!filter.field || filter.value === '') return true
-        const value = ticket[filter.field] ?? ''
-        const filterValue = filter.value
-
-        switch (filter.operator) {
-          case 'equals':
-            return String(value).toLowerCase() === filterValue.toLowerCase()
-          case 'not_equals':
-            return String(value).toLowerCase() !== filterValue.toLowerCase()
-          case 'contains':
-            return String(value).toLowerCase().includes(filterValue.toLowerCase())
-          case 'not_contains':
-            return !String(value).toLowerCase().includes(filterValue.toLowerCase())
-          case 'greater_than':
-            return Number(value) > Number(filterValue)
-          case 'less_than':
-            return Number(value) < Number(filterValue)
-          case 'greater_equal':
-            return Number(value) >= Number(filterValue)
-          case 'less_equal':
-            return Number(value) <= Number(filterValue)
-          default:
-            return true
-        }
-      })
-    })
-  }
-
   const sortedAndFilteredTickets = (() => {
     let result = tickets
 
     // Apply saved view filters
     if (selectedView && selectedView.filters && selectedView.filters.length > 0) {
-      result = applyFilters(result, selectedView.filters)
+      result = applyFilters(result, selectedView.filters, getTicketFilterValue)
     }
 
     // Apply search term
@@ -126,15 +115,7 @@ export default function TicketsPage() {
     }
 
     // Apply sorting
-    result = sortItems(result, sortConfig, (item, column) => {
-      if (column === 'assignedTo') {
-        return item.assignedTo ? `${item.assignedTo.firstName ?? ''} ${item.assignedTo.lastName ?? ''}`.trim() : ''
-      }
-      if (column === 'createdBy') {
-        return item.createdBy ? `${item.createdBy.firstName ?? ''} ${item.createdBy.lastName ?? ''}`.trim() : ''
-      }
-      return item[column]
-    })
+    result = sortItems(result, sortConfig, (item, column) => getTicketFilterValue(item, column))
 
     return result
   })()
