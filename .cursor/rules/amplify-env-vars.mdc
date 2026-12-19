@@ -30,3 +30,5 @@ env: {
 - npx prisma migrate deploy
 - npm run build
 ```
+
+`PRODUCTION_DATABASE_URL` is an exception: echo it in `amplify.yml` and set it on the **development** Amplify branch only. Do **not** add it to `next.config.js` `env` (that would bake production credentials into the client bundle). The sandbox refresh API reads it from `process.env` / `.env.production`.

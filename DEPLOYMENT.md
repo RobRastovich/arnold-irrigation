@@ -95,6 +95,7 @@ Do not push commits straight to `main` or `development`. If `development` has ot
 - Database: `arnold_irrigation_dev` on the same RDS instance (isolated from production data)
 - URL: `https://development.dy2hpp2anstzb.amplifyapp.com`
 - App-level Amplify env vars are shared (S3, AWS keys). The sandbox branch overrides `DATABASE_URL` and `JWT_SECRET`.
+- Set `PRODUCTION_DATABASE_URL` on the **development** branch only (the production `DATABASE_URL`). The admin Sandbox page uses it to copy production into `arnold_irrigation_dev`. Never set this on `main`.
 - Auto-build is on for `development` and `main` only. Feature branches do not deploy unless you connect them.
 
 ## Troubleshooting

@@ -44,6 +44,10 @@ export function featureKeyForPath(pathname: string): string | null {
     return 'features'
   }
 
+  if (pathname.startsWith('/admin/sandbox') || pathname.startsWith('/api/admin/sandbox')) {
+    return 'sandbox'
+  }
+
   if (/\/api\/admin\/users\/[^/]+\/features/.test(pathname)) {
     return 'features'
   }
