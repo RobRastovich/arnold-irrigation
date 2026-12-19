@@ -108,6 +108,20 @@ export function sandboxRefreshStatus() {
   }
 }
 
+export type AppEnvironment = 'development' | 'production'
+
+export function currentEnvironment(): AppEnvironment {
+  const url = loadServerEnv('DATABASE_URL')
+  if (!url) return 'production'
+  try {
+    const { database } = parseDatabaseUrl(url)
+    if ((SANDBOX_DATABASE_NAMES as readonly string[]).includes(database)) return 'development'
+  } catch {
+    // If the URL cannot be parsed, label as production so we never imply sandbox.
+  }
+  return 'production'
+}
+
 export function assertSandboxRefreshAllowed() {
   const status = sandboxRefreshStatus()
   if (!status.enabled) {
