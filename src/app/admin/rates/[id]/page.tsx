@@ -6,12 +6,7 @@ import AdminSidebar from '@/components/AdminSidebar'
 import AddRateItemModal from '@/components/AddRateItemModal'
 import Link from 'next/link'
 import { relatedListHref } from '@/lib/related-lists'
-
-const CHARGE_TYPE_LABELS: Record<string, string> = {
-  TAXLOT: 'Tax Lot',
-  ACRE_OF_WATER: 'Acre of Water',
-  PER_SEASON: 'Per Season',
-}
+import { CHARGE_TYPE_LABELS } from '@/lib/charge-types'
 
 export default function RateDetailPage() {
   const router = useRouter()

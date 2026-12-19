@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { authenticateRequest } from '@/lib/api-auth'
+import { isChargeType } from '@/lib/charge-types'
 
 export async function POST(
   request: NextRequest,
@@ -14,6 +15,9 @@ export async function POST(
 
     if (!rateTypeId || !rateCode || !chargeType || assessment === undefined) {
       return NextResponse.json({ error: 'rateTypeId, rateCode, chargeType, and assessment are required' }, { status: 400 })
+    }
+    if (!isChargeType(chargeType)) {
+      return NextResponse.json({ error: 'Invalid charge type' }, { status: 400 })
     }
 
     const item = await prisma.rateItem.create({
