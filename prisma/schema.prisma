@@ -371,24 +371,40 @@ model Transaction {
 }
 
 model TransactionItem {
-  id                  String          @id @default(cuid())
-  transactionId       String
-  accountNumber       String
-  type                TransactionType
-  toAccountNumber     String?
-  parcelNumber        String?         @db.VarChar(25)
-  legalDescription    String?         @db.VarChar(255)
-  taxLot              String?         @db.VarChar(255)
-  subdivision         String?         @db.VarChar(25)
-  waterRightAcres     Float?
-  transactionDate     DateTime?
-  memo                String?         @db.Text
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  id                    String          @id @default(cuid())
+  transactionId         String
+  accountNumber         String
+  type                  TransactionType
+  toAccountNumber       String?
+  parcelNumber          String?         @db.VarChar(25)
+  legalDescription      String?         @db.VarChar(255)
+  taxLot                String?         @db.VarChar(255)
+  subdivision           String?         @db.VarChar(25)
+  waterRightAcres       Float?
+  transactionDate       DateTime?
+  memo                  String?         @db.Text
+  sourceRecno           Int?            @unique
+  salesNumber           String?         @db.VarChar(10)
+  allocationDate        DateTime?
+  currentLegal          String?         @db.VarChar(50)
+  certificate           String?         @db.VarChar(20)
+  vdist                 String?         @db.VarChar(10)
+  oldAccountNumber      String?         @db.VarChar(100)
+  oldLegalDescription   String?         @db.VarChar(255)
+  toAccountsRaw         String?         @db.VarChar(255)
+  toLegal               String?         @db.VarChar(255)
+  transFlag             Boolean?
+  domesticWater         Boolean?
+  priorDate             DateTime?
+  petitionNumber        String?         @db.VarChar(80)
+  transferNumber        String?         @db.VarChar(80)
+  sourceEc              String?         @db.VarChar(5)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
 
-  transaction         Transaction     @relation(fields: [transactionId], references: [id], onDelete: Cascade)
-  patron              Patron          @relation(fields: [accountNumber], references: [accountNumber], onDelete: Cascade)
-  toPatron            Patron?         @relation("ToPatronItems", fields: [toAccountNumber], references: [accountNumber], onDelete: Cascade)
+  transaction           Transaction     @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  patron                Patron          @relation(fields: [accountNumber], references: [accountNumber], onDelete: Cascade)
+  toPatron              Patron?         @relation("ToPatronItems", fields: [toAccountNumber], references: [accountNumber], onDelete: Cascade)
 
   @@map("transaction_items")
   @@index([transactionId])

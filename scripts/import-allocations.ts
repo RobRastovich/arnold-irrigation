@@ -1,15 +1,15 @@
 /**
- * Import Allocation.csv into Transaction + TransactionItem tables.
+ * Replace Transaction + TransactionItem from Allocation.csv.
  *
- * Mapping:
- *   Ec (per item): "T" → TRANSFER, "C" → CANCEL, "A" → ACTIVE
- *   Transno: groups items into one Transaction; blank rows use recno as the key
- *   One Transaction per unique Transno (or recno when Transno is blank)
- *   Toacct: lookup to Patron by accountNumber; if multiple values (excluding
- *           the row's own Acctnbr), duplicate the item for each to-account.
- *   Memo: mapped to the memo field on TransactionItem.
+ * Every CSV column is stored. One CSV row becomes one TransactionItem (recno).
+ * Toacct is kept in full on toAccountsRaw; toAccountNumber is the first other
+ * known patron in that list (for the related-list link).
  *
- * Run with: npx tsx scripts/import-allocations.ts
+ *   Ec: T → TRANSFER, C → CANCEL, A/I/G/B → ACTIVE (raw letter in sourceEc)
+ *   Transno: T-{n}; blank or 0 uses R-{recno}
+ *
+ * Dry run:  npx tsx scripts/import-allocations.ts --dry-run
+ * Replace:  npx tsx scripts/import-allocations.ts --confirm=REPLACE-TRANSACTIONS
  */
 import fs from 'fs'
 import path from 'path'
@@ -17,29 +17,74 @@ import { parse } from 'csv-parse/sync'
 import { PrismaClient, TransactionType } from '@prisma/client'
 
 const prisma = new PrismaClient()
-
 const CSV_PATH = path.join(__dirname, '../dataFiles/Transactons/Allocation.csv')
 
+const CSV_COLUMNS = [
+  'recno',
+  'Acctnbr',
+  'Salesno',
+  'Date',
+  'Parcel',
+  'Legaldesc',
+  'Clegaldesc',
+  'Taxlot',
+  'Subdiv',
+  'WRacres',
+  'Ec',
+  'Cert',
+  'VDIST',
+  'Oldacct',
+  'Oldlegal',
+  'Toacct',
+  'ToLegal',
+  'Memo',
+  'Transflag',
+  'Transno',
+  'Transdate',
+  'Domwater',
+  'PrDate',
+  'PetitionNo',
+  'TransferNo',
+] as const
+
+function str(value: unknown): string {
+  return String(value ?? '').trim()
+}
+
+function emptyToNull(value: unknown): string | null {
+  const text = str(value)
+  return text ? text : null
+}
+
+function parseDate(raw: unknown): Date | null {
+  const text = str(raw)
+  if (!text) return null
+  const d = new Date(text)
+  if (isNaN(d.getTime()) || d.getFullYear() < 1950) return null
+  return d
+}
+
+function parseBool(raw: unknown): boolean | null {
+  const text = str(raw).toLowerCase()
+  if (!text) return null
+  if (['true', 't', 'yes', 'y', '1'].includes(text)) return true
+  if (['false', 'f', 'no', 'n', '0'].includes(text)) return false
+  return null
+}
+
 function mapEc(ec: string): TransactionType {
-  const val = (ec || '').trim().toUpperCase()
+  const val = ec.toUpperCase()
   if (val === 'T') return TransactionType.TRANSFER
   if (val === 'C') return TransactionType.CANCEL
   return TransactionType.ACTIVE
 }
 
-function parseDate(raw: string): Date | null {
-  if (!raw) return null
-  const d = new Date(raw)
-  // Reject obviously bogus dates (1905 placeholder)
-  if (isNaN(d.getTime()) || d.getFullYear() < 1950) return null
-  return d
+function transactionKey(row: Record<string, string>): string {
+  const transno = str(row.Transno)
+  if (transno && transno !== '0') return `T-${transno}`
+  return `R-${str(row.recno)}`
 }
 
-/**
- * Parse the Toacct field, which may contain one or more account numbers
- * separated by slashes, commas, or spaces. Filters out the source accountNumber
- * itself. Returns an empty array when there are no qualifying to-accounts.
- */
 function parseToAccounts(raw: string, sourceAccountNumber: string): string[] {
   if (!raw) return []
   return raw
@@ -49,129 +94,192 @@ function parseToAccounts(raw: string, sourceAccountNumber: string): string[] {
 }
 
 async function main() {
+  const args = process.argv.slice(2)
+  const dryRun = args.includes('--dry-run')
+  const confirmed = args.includes('--confirm=REPLACE-TRANSACTIONS')
+  if (!dryRun && !confirmed) {
+    console.error('Refusing to replace transactions. Use --dry-run or --confirm=REPLACE-TRANSACTIONS')
+    process.exit(1)
+  }
+
+  const dbName = (process.env.DATABASE_URL || '').split('/').pop()?.split('?')[0]
+  console.log(`Database: ${dbName}`)
+
   const raw = fs.readFileSync(CSV_PATH, 'utf-8')
-  const rows: any[] = parse(raw, {
+  const rows: Record<string, string>[] = parse(raw, {
     columns: true,
     skip_empty_lines: true,
     relax_column_count: true,
     trim: true,
   })
-  console.log(`Parsed ${rows.length} rows from Allocation.csv`)
+  console.log(`Parsed ${rows.length} rows from ${path.relative(process.cwd(), CSV_PATH)}`)
 
-  // Wipe existing data so re-runs don't duplicate
-  console.log('Deleting existing transaction items and transactions...')
-  await prisma.transactionItem.deleteMany({})
-  await prisma.transaction.deleteMany({})
-  console.log('Deleted.')
+  const headers = Object.keys(rows[0] || {})
+  const missing = CSV_COLUMNS.filter((col) => !headers.includes(col))
+  const extra = headers.filter((col) => !(CSV_COLUMNS as readonly string[]).includes(col))
+  if (missing.length || extra.length) {
+    console.error('CSV columns do not match the expected mapping.')
+    if (missing.length) console.error('  missing:', missing.join(', '))
+    if (extra.length) console.error('  unmapped:', extra.join(', '))
+    process.exit(1)
+  }
+  console.log(`Mapped all ${CSV_COLUMNS.length} CSV columns.`)
 
-  // Build patron account number lookup
   const patrons = await prisma.patron.findMany({ select: { accountNumber: true } })
   const knownAccounts = new Set(patrons.map((p) => p.accountNumber))
 
-  // Group rows by transaction key: Transno if present, else "recno-<recno>"
-  const txGroups = new Map<string, any[]>()
+  const txNumbers = new Set<string>()
+  const items: {
+    transactionNumber: string
+    accountNumber: string
+    type: TransactionType
+    toAccountNumber: string | null
+    parcelNumber: string | null
+    legalDescription: string | null
+    taxLot: string | null
+    subdivision: string | null
+    waterRightAcres: number | null
+    transactionDate: Date | null
+    memo: string | null
+    sourceRecno: number
+    salesNumber: string | null
+    allocationDate: Date | null
+    currentLegal: string | null
+    certificate: string | null
+    vdist: string | null
+    oldAccountNumber: string | null
+    oldLegalDescription: string | null
+    toAccountsRaw: string | null
+    toLegal: string | null
+    transFlag: boolean | null
+    domesticWater: boolean | null
+    priorDate: Date | null
+    petitionNumber: string | null
+    transferNumber: string | null
+    sourceEc: string | null
+  }[] = []
+
+  let skippedNoAccount = 0
+  let skippedNoPatron = 0
+  let unknownToAcct = 0
+  const unknownToAccounts = new Set<string>()
+  const sourceEcCounts: Record<string, number> = {}
+
   for (const row of rows) {
-    const transno = (row.Transno || '').trim()
-    const key = transno ? `T-${transno}` : `R-${row.recno}`
-    if (!txGroups.has(key)) txGroups.set(key, [])
-    txGroups.get(key)!.push(row)
-  }
-
-  console.log(`Found ${txGroups.size} unique transactions`)
-
-  let txCreated = 0, txSkipped = 0
-  let itemCreated = 0, itemSkipped = 0, itemNoPatron = 0, errors = 0
-
-  for (const [txKey, txRows] of txGroups) {
-    const transactionNumber = txKey
-
-    // Upsert the Transaction (type is now on items, not the header)
-    let transaction: { id: string }
-    try {
-      transaction = await prisma.transaction.upsert({
-        where: { transactionNumber },
-        update: {},
-        create: { transactionNumber },
-      })
-      txCreated++
-    } catch (err: any) {
-      console.error(`  ERROR creating transaction ${transactionNumber}: ${err.message}`)
-      txSkipped++
-      errors++
+    const accountNumber = str(row.Acctnbr)
+    if (!accountNumber) {
+      skippedNoAccount++
+      continue
+    }
+    if (!knownAccounts.has(accountNumber)) {
+      console.warn(`  WARN: account ${accountNumber} not in patrons — skipping recno ${row.recno}`)
+      skippedNoPatron++
       continue
     }
 
-    // Create TransactionItems for each row
-    for (const row of txRows) {
-      const accountNumber = String(row.Acctnbr || '').trim()
-      if (!accountNumber) { itemSkipped++; continue }
+    const sourceEc = emptyToNull(row.Ec)?.toUpperCase() || null
+    if (sourceEc) sourceEcCounts[sourceEc] = (sourceEcCounts[sourceEc] || 0) + 1
 
-      if (!knownAccounts.has(accountNumber)) {
-        console.warn(`  WARN: account ${accountNumber} not in patrons — skipping item (recno ${row.recno})`)
-        itemNoPatron++
-        continue
-      }
+    const transactionNumber = transactionKey(row)
+    txNumbers.add(transactionNumber)
 
-      const type            = mapEc(row.Ec)
-      const legalDescription = (row.Legaldesc || '').trim() || null
-      const taxLot           = (row.Taxlot    || '').trim() || null
-      const subdivision      = String(row.Subdiv || '').trim() || null
-      const parcelNumber     = (row.Parcel    || '').trim() || null
-      const waterRightAcres  = parseFloat(row.WRacres || '') || null
-      const transactionDate  = parseDate(row.Transdate)
-      const memo             = (row.Memo || '').trim() || null
-
-      // Resolve to-accounts: filter unknown patrons, exclude self
-      const rawToAccounts = parseToAccounts(String(row.Toacct || ''), accountNumber)
-      const toAccounts = rawToAccounts.filter((a) => {
-        if (!knownAccounts.has(a)) {
-          console.warn(`  WARN: toacct ${a} not in patrons — skipping to-account for recno ${row.recno}`)
-          return false
-        }
-        return true
-      })
-
-      // If no qualifying to-accounts, create one item with toAccountNumber = null
-      // If one or more, create one item per to-account
-      const toAccountList = toAccounts.length > 0 ? toAccounts : [null]
-
-      for (const toAccountNumber of toAccountList) {
-        try {
-          await prisma.transactionItem.create({
-            data: {
-              transactionId:   transaction.id,
-              accountNumber,
-              type,
-              toAccountNumber,
-              parcelNumber,
-              legalDescription,
-              taxLot,
-              subdivision,
-              waterRightAcres,
-              transactionDate,
-              memo,
-            },
-          })
-          itemCreated++
-        } catch (err: any) {
-          console.error(`  ERROR item recno ${row.recno} acct ${accountNumber} toAcct ${toAccountNumber}: ${err.message}`)
-          errors++
-        }
+    const toAccountsRaw = emptyToNull(row.Toacct)
+    const toCandidates = parseToAccounts(toAccountsRaw || '', accountNumber)
+    const knownTo = toCandidates.filter((a) => knownAccounts.has(a))
+    for (const a of toCandidates) {
+      if (!knownAccounts.has(a)) {
+        unknownToAcct++
+        unknownToAccounts.add(a)
       }
     }
+
+    const acres = parseFloat(str(row.WRacres))
+    items.push({
+      transactionNumber,
+      accountNumber,
+      type: mapEc(sourceEc || ''),
+      toAccountNumber: knownTo[0] || null,
+      parcelNumber: emptyToNull(row.Parcel),
+      legalDescription: emptyToNull(row.Legaldesc),
+      taxLot: emptyToNull(row.Taxlot),
+      subdivision: emptyToNull(row.Subdiv),
+      waterRightAcres: Number.isFinite(acres) ? acres : null,
+      transactionDate: parseDate(row.Transdate),
+      memo: emptyToNull(row.Memo),
+      sourceRecno: parseInt(str(row.recno), 10),
+      salesNumber: emptyToNull(row.Salesno),
+      allocationDate: parseDate(row.Date),
+      currentLegal: emptyToNull(row.Clegaldesc),
+      certificate: emptyToNull(row.Cert),
+      vdist: emptyToNull(row.VDIST),
+      oldAccountNumber: emptyToNull(row.Oldacct),
+      oldLegalDescription: emptyToNull(row.Oldlegal),
+      toAccountsRaw,
+      toLegal: emptyToNull(row.ToLegal),
+      transFlag: parseBool(row.Transflag),
+      domesticWater: parseBool(row.Domwater),
+      priorDate: parseDate(row.PrDate),
+      petitionNumber: emptyToNull(row.PetitionNo),
+      transferNumber: emptyToNull(row.TransferNo),
+      sourceEc,
+    })
   }
 
   console.log(`
+Ready:
+  ${txNumbers.size}  transactions
+  ${items.length}  items (1 per CSV row)
+  ${skippedNoAccount}  skipped (no account number)
+  ${skippedNoPatron}  skipped (patron not found)
+  ${unknownToAcct}  unknown Toacct values ignored for the FK (raw Toacct still stored)
+  Ec counts: ${JSON.stringify(sourceEcCounts)}
+`)
+  if (unknownToAccounts.size) {
+    console.log(`Unknown Toacct samples: ${[...unknownToAccounts].slice(0, 20).join(', ')}`)
+  }
+
+  if (dryRun) {
+    console.log('Dry run only — no database changes.')
+    return
+  }
+
+  console.log('Deleting existing transaction items and transactions...')
+  const deletedItems = await prisma.transactionItem.deleteMany({})
+  const deletedTxs = await prisma.transaction.deleteMany({})
+  console.log(`  deleted ${deletedItems.count} items, ${deletedTxs.count} transactions`)
+
+  await prisma.transaction.createMany({
+    data: [...txNumbers].map((transactionNumber) => ({ transactionNumber })),
+  })
+  const createdTxs = await prisma.transaction.findMany({
+    select: { id: true, transactionNumber: true },
+  })
+  const txIds = new Map(createdTxs.map((t) => [t.transactionNumber, t.id]))
+
+  const payload = items.map(({ transactionNumber, ...item }) => {
+    const transactionId = txIds.get(transactionNumber)
+    if (!transactionId) throw new Error(`Missing transaction ${transactionNumber}`)
+    return { transactionId, ...item }
+  })
+
+  const chunkSize = 500
+  for (let i = 0; i < payload.length; i += chunkSize) {
+    await prisma.transactionItem.createMany({ data: payload.slice(i, i + chunkSize) })
+    console.log(`  inserted items ${Math.min(i + chunkSize, payload.length)} / ${payload.length}`)
+  }
+
+  const finalTx = await prisma.transaction.count()
+  const finalItems = await prisma.transactionItem.count()
+  console.log(`
 Done:
-  ${txCreated}  transactions upserted
-  ${txSkipped}  transactions skipped (errors)
-  ${itemCreated}  items created
-  ${itemSkipped}  items skipped (no account number)
-  ${itemNoPatron}  items skipped (patron not found)
-  ${errors}  errors total
+  ${finalTx}  transactions
+  ${finalItems}  items
 `)
 }
 
 main()
-  .catch((e) => { console.error(e); process.exit(1) })
+  .catch((e) => {
+    console.error(e)
+    process.exit(1)
+  })
   .finally(() => prisma.$disconnect())
