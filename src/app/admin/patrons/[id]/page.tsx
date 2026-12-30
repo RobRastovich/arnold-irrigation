@@ -585,6 +585,7 @@ export default function PatronDetailPage() {
                       <tr>
                         <th>Canal/Gate</th>
                         <th>Use</th>
+                        <th>Status</th>
                         <th>Tax Lot</th>
                         <th>Delivered Acres</th>
                         <th>Acres Owned</th>
@@ -603,6 +604,7 @@ export default function PatronDetailPage() {
                             </Link>
                           </td>
                           <td>{turnout.use || '-'}</td>
+                          <td>{turnout.status || '-'}</td>
                           <td>{turnout.taxLotNumber || 'N/A'}</td>
                           <td>{turnout.deliveredAcres.toFixed(2)}</td>
                           <td>{turnout.acresOwned.toFixed(2)}</td>

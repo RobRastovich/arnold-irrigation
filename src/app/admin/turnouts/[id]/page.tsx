@@ -32,10 +32,17 @@ interface Turnout {
   canal: string
   gate: string
   use?: string
+  split?: string
+  status?: string
   deliveredAcres: number
   acresOwned: number
   taxLotNumber: string
   legalDescription: string
+  deliveryAddress?: string
+  deliveryName?: string
+  deliveryPhone?: string
+  weirMemo?: string
+  riverLease?: boolean | null
   patron?: {
     id: string
     firstName?: string
@@ -208,6 +215,14 @@ export default function TurnoutDetailPage({ params }: { params: { id: string } }
                   <p className="sf-field-value">{turnout.use || '-'}</p>
                 </div>
                 <div>
+                  <p className="sf-field-label">Split</p>
+                  <p className="sf-field-value">{turnout.split || '-'}</p>
+                </div>
+                <div>
+                  <p className="sf-field-label">Status</p>
+                  <p className="sf-field-value">{turnout.status || '-'}</p>
+                </div>
+                <div>
                   <p className="sf-field-label">Delivered Acres</p>
                   <p className="sf-field-value">{turnout.deliveredAcres.toFixed(2)}</p>
                 </div>
@@ -216,12 +231,32 @@ export default function TurnoutDetailPage({ params }: { params: { id: string } }
                   <p className="sf-field-value">{turnout.acresOwned.toFixed(2)}</p>
                 </div>
                 <div>
+                  <p className="sf-field-label">River Lease</p>
+                  <p className="sf-field-value">{turnout.riverLease == null ? '-' : turnout.riverLease ? 'Yes' : 'No'}</p>
+                </div>
+                <div>
                   <p className="sf-field-label">Tax Lot Number</p>
                   <p className="sf-field-value">{turnout.taxLotNumber || '-'}</p>
                 </div>
                 <div className="md:col-span-2">
                   <p className="sf-field-label">Legal Description</p>
                   <p className="sf-field-value">{turnout.legalDescription || '-'}</p>
+                </div>
+                <div>
+                  <p className="sf-field-label">Delivery Address</p>
+                  <p className="sf-field-value">{turnout.deliveryAddress || '-'}</p>
+                </div>
+                <div>
+                  <p className="sf-field-label">Delivery Name</p>
+                  <p className="sf-field-value">{turnout.deliveryName || '-'}</p>
+                </div>
+                <div>
+                  <p className="sf-field-label">Delivery Phone</p>
+                  <p className="sf-field-value">{turnout.deliveryPhone || '-'}</p>
+                </div>
+                <div className="md:col-span-3">
+                  <p className="sf-field-label">Weir Memo</p>
+                  <p className="sf-field-value whitespace-pre-wrap">{turnout.weirMemo || '-'}</p>
                 </div>
               </div>
             </div>
