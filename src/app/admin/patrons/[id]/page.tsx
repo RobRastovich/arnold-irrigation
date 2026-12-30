@@ -480,10 +480,12 @@ export default function PatronDetailPage() {
                     <tr>
                       <th>Transaction #</th>
                       <th>Type</th>
+                      <th>Ec</th>
                       <th>Date</th>
                       <th>Parcel #</th>
                       <th>Water Right Acres</th>
                       <th>Tax Lot</th>
+                      <th>Current Legal</th>
                       <th>To Account</th>
                       <th>Legal Description</th>
                       <th>Memo</th>
@@ -509,6 +511,7 @@ export default function PatronDetailPage() {
                             {item.type}
                           </span>
                         </td>
+                        <td className="font-mono text-xs">{item.sourceEc || '-'}</td>
                         <td className="text-xs">
                           {item.transactionDate
                             ? new Date(item.transactionDate).toLocaleDateString()
@@ -517,6 +520,7 @@ export default function PatronDetailPage() {
                         <td>{item.parcelNumber || '-'}</td>
                         <td>{item.waterRightAcres != null ? item.waterRightAcres.toFixed(2) : '-'}</td>
                         <td>{item.taxLot || '-'}</td>
+                        <td className="font-mono text-xs">{item.currentLegal || '-'}</td>
                         <td>
                           {item.toPatron?.id ? (
                             <Link

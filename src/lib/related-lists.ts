@@ -134,11 +134,14 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
       { id: 'transactionNumber', label: 'Transaction #' },
       { id: 'type', label: 'Type' },
       { id: 'date', label: 'Date' },
+      { id: 'sourceEc', label: 'Ec' },
       { id: 'parcelNumber', label: 'Parcel #' },
       { id: 'waterRightAcres', label: 'Water Right Acres' },
       { id: 'taxLot', label: 'Tax Lot' },
+      { id: 'currentLegal', label: 'Current Legal' },
       { id: 'toAccount', label: 'To Account' },
       { id: 'legalDescription', label: 'Legal Description' },
+      { id: 'transferNumber', label: 'Transfer #' },
       { id: 'memo', label: 'Memo' },
     ],
     fetchRecords: (ctx, token) => authGet(`/api/admin/patrons/${ctx.parentId}/transactions`, token),
@@ -200,15 +203,31 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     key: 'transaction-items',
     title: 'Transaction Items',
     columns: [
+      { id: 'sourceRecno', label: 'Rec #' },
       { id: 'type', label: 'Type' },
+      { id: 'sourceEc', label: 'Ec' },
       { id: 'patron', label: 'Patron' },
       { id: 'toAccount', label: 'To Account' },
+      { id: 'toAccountsRaw', label: 'To Acct (raw)' },
       { id: 'parcelNumber', label: 'Parcel #' },
       { id: 'waterRightAcres', label: 'Water Right Acres' },
       { id: 'taxLot', label: 'Tax Lot' },
+      { id: 'currentLegal', label: 'Current Legal' },
       { id: 'subdivision', label: 'Sub-division' },
       { id: 'transactionDate', label: 'Transaction Date' },
+      { id: 'allocationDate', label: 'Allocation Date' },
       { id: 'legalDescription', label: 'Legal Description' },
+      { id: 'oldAccountNumber', label: 'Old Account' },
+      { id: 'oldLegalDescription', label: 'Old Legal' },
+      { id: 'toLegal', label: 'To Legal' },
+      { id: 'certificate', label: 'Cert' },
+      { id: 'vdist', label: 'VDIST' },
+      { id: 'salesNumber', label: 'Sales #' },
+      { id: 'transferNumber', label: 'Transfer #' },
+      { id: 'petitionNumber', label: 'Petition #' },
+      { id: 'domesticWater', label: 'Domestic' },
+      { id: 'transFlag', label: 'Trans Flag' },
+      { id: 'priorDate', label: 'Prior Date' },
       { id: 'memo', label: 'Memo' },
     ],
     fetchRecords: async (ctx, token) => {
@@ -219,6 +238,10 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
       if (columnId === 'patron') return personName(row.patron, row.accountNumber || '-')
       if (columnId === 'toAccount') return personName(row.toPatron, row.toAccountNumber || '-')
       if (columnId === 'transactionDate') return formatDay(row.transactionDate)
+      if (columnId === 'allocationDate') return formatDay(row.allocationDate)
+      if (columnId === 'domesticWater') return row.domesticWater == null ? '' : row.domesticWater ? 'Yes' : 'No'
+      if (columnId === 'transFlag') return row.transFlag == null ? '' : row.transFlag ? 'Yes' : 'No'
+      if (columnId === 'priorDate') return formatDay(row.priorDate)
       return row[columnId] ?? ''
     },
     getHref: (row) => (row.patron?.id ? `/admin/patrons/${row.patron.id}` : null),

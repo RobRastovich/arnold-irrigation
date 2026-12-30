@@ -106,24 +106,42 @@ export default function TransactionDetailPage() {
               {transaction.items.length === 0 ? (
                 <p className="sf-field-value text-gray-500 text-center py-2">No items</p>
               ) : (
+                <div className="overflow-x-auto">
                 <table className="sf-table">
                   <thead>
                     <tr>
+                      <th>Rec #</th>
                       <th>Type</th>
+                      <th>Ec</th>
                       <th>Patron</th>
                       <th>To Account</th>
+                      <th>To Acct (raw)</th>
                       <th>Parcel #</th>
                       <th>Water Right Acres</th>
                       <th>Tax Lot</th>
+                      <th>Current Legal</th>
                       <th>Sub-division</th>
                       <th>Transaction Date</th>
+                      <th>Allocation Date</th>
                       <th>Legal Description</th>
+                      <th>Old Account</th>
+                      <th>Old Legal</th>
+                      <th>To Legal</th>
+                      <th>Cert</th>
+                      <th>VDIST</th>
+                      <th>Sales #</th>
+                      <th>Transfer #</th>
+                      <th>Petition #</th>
+                      <th>Domestic</th>
+                      <th>Trans Flag</th>
+                      <th>Prior Date</th>
                       <th>Memo</th>
                     </tr>
                   </thead>
                   <tbody>
                     {transaction.items.slice(0, RELATED_LIST_PREVIEW).map((item: any) => (
                       <tr key={item.id}>
+                        <td className="font-mono text-xs">{item.sourceRecno ?? '-'}</td>
                         <td>
                           <span className={`px-2 py-0.5 text-xs font-medium rounded ${
                             item.type === 'CANCEL' ? 'bg-red-100 text-red-800' :
@@ -133,6 +151,7 @@ export default function TransactionDetailPage() {
                             {item.type}
                           </span>
                         </td>
+                        <td className="font-mono text-xs">{item.sourceEc || '-'}</td>
                         <td>
                           {item.patron?.id ? (
                             <Link
@@ -159,21 +178,42 @@ export default function TransactionDetailPage() {
                             </Link>
                           ) : item.toAccountNumber || '-'}
                         </td>
+                        <td className="text-xs max-w-xs truncate">{item.toAccountsRaw || '-'}</td>
                         <td>{item.parcelNumber || '-'}</td>
                         <td>{item.waterRightAcres != null ? item.waterRightAcres.toFixed(2) : '-'}</td>
                         <td>{item.taxLot || '-'}</td>
+                        <td className="font-mono text-xs">{item.currentLegal || '-'}</td>
                         <td>{item.subdivision || '-'}</td>
                         <td className="text-xs">
                           {item.transactionDate
                             ? new Date(item.transactionDate).toLocaleDateString()
                             : '-'}
                         </td>
+                        <td className="text-xs">
+                          {item.allocationDate
+                            ? new Date(item.allocationDate).toLocaleDateString()
+                            : '-'}
+                        </td>
                         <td>{item.legalDescription || '-'}</td>
+                        <td className="text-xs">{item.oldAccountNumber || '-'}</td>
+                        <td className="text-xs">{item.oldLegalDescription || '-'}</td>
+                        <td className="text-xs">{item.toLegal || '-'}</td>
+                        <td>{item.certificate || '-'}</td>
+                        <td>{item.vdist || '-'}</td>
+                        <td>{item.salesNumber || '-'}</td>
+                        <td className="text-xs">{item.transferNumber || '-'}</td>
+                        <td className="text-xs">{item.petitionNumber || '-'}</td>
+                        <td>{item.domesticWater == null ? '-' : item.domesticWater ? 'Yes' : 'No'}</td>
+                        <td>{item.transFlag == null ? '-' : item.transFlag ? 'Yes' : 'No'}</td>
+                        <td className="text-xs">
+                          {item.priorDate ? new Date(item.priorDate).toLocaleDateString() : '-'}
+                        </td>
                         <td className="text-xs max-w-xs truncate">{item.memo || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </WindowShade>
           </div>
