@@ -132,12 +132,17 @@ export default function WeirBookDetailPage() {
               {weirBook.items?.length === 0 ? (
                 <p className="sf-field-value text-gray-500 text-center py-2">No items yet</p>
               ) : (
+                <div className="overflow-x-auto">
                 <table className="sf-table">
                   <thead>
                     <tr>
                       <th>Patron</th>
+                      <th>Split</th>
                       <th>Acres</th>
                       <th>Private Acres</th>
+                      <th>Delivery Name</th>
+                      <th>Delivery Address</th>
+                      <th>Delivery Phone</th>
                       <th>Description</th>
                       <th>Notes</th>
                       <th>Photo</th>
@@ -160,8 +165,12 @@ export default function WeirBookDetailPage() {
                             item.accountNumber
                           )}
                         </td>
+                        <td>{item.split || '-'}</td>
                         <td>{item.acres.toFixed(2)}</td>
                         <td>{item.privateAcres.toFixed(2)}</td>
+                        <td className="text-xs">{item.deliveryName || '-'}</td>
+                        <td className="text-xs">{item.deliveryAddress || '-'}</td>
+                        <td className="text-xs">{item.deliveryPhone || '-'}</td>
                         <td>
                           {item.description
                             ? item.description.length > 80
@@ -195,6 +204,7 @@ export default function WeirBookDetailPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </WindowShade>
           </div>

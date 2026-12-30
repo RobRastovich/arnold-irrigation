@@ -90,10 +90,18 @@ export async function PUT(
     const {
       canal,
       gate,
+      use,
+      split,
+      status,
       deliveredAcres,
       acresOwned,
       taxLotNumber,
       legalDescription,
+      deliveryAddress,
+      deliveryName,
+      deliveryPhone,
+      weirMemo,
+      riverLease,
     } = body
 
     const userName = user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email
@@ -104,10 +112,23 @@ export async function PUT(
       data: {
         canal,
         gate,
+        use: use !== undefined ? use || null : undefined,
+        split: split !== undefined ? split || null : undefined,
+        status: status !== undefined ? status || null : undefined,
         deliveredAcres: deliveredAcres !== undefined ? parseFloat(deliveredAcres) : undefined,
         acresOwned: acresOwned !== undefined ? parseFloat(acresOwned) : undefined,
         taxLotNumber,
         legalDescription,
+        deliveryAddress: deliveryAddress !== undefined ? deliveryAddress || null : undefined,
+        deliveryName: deliveryName !== undefined ? deliveryName || null : undefined,
+        deliveryPhone: deliveryPhone !== undefined ? deliveryPhone || null : undefined,
+        weirMemo: weirMemo !== undefined ? weirMemo || null : undefined,
+        riverLease:
+          riverLease === undefined || riverLease === ''
+            ? undefined
+            : typeof riverLease === 'boolean'
+              ? riverLease
+              : ['true', '1', 'yes'].includes(String(riverLease).toLowerCase()),
       },
       include: {
         notes: true,

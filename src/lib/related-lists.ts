@@ -69,6 +69,8 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     title: 'Notes',
     columns: [
       { id: 'date', label: 'Date' },
+      { id: 'headgate', label: 'Headgate' },
+      { id: 'eastOrWest', label: 'E/W' },
       { id: 'createdBy', label: 'Created By' },
       { id: 'notes', label: 'Note' },
     ],
@@ -77,7 +79,7 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
       if (columnId === 'date') return formatDate(row.timeReceived)
       if (columnId === 'createdBy') return personName(row.creator)
       if (columnId === 'notes') return row.notes || ''
-      return row[columnId]
+      return row[columnId] ?? ''
     },
   },
   'patron-contacts': {
@@ -162,10 +164,14 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     columns: [
       { id: 'canalGate', label: 'Canal/Gate' },
       { id: 'use', label: 'Use' },
+      { id: 'status', label: 'Status' },
+      { id: 'split', label: 'Split' },
       { id: 'taxLotNumber', label: 'Tax Lot' },
       { id: 'deliveredAcres', label: 'Delivered Acres' },
       { id: 'acresOwned', label: 'Acres Owned' },
       { id: 'legalDescription', label: 'Legal Description' },
+      { id: 'deliveryName', label: 'Delivery Name' },
+      { id: 'riverLease', label: 'River Lease' },
     ],
     fetchRecords: async (ctx, token) => {
       let accountNumber = ctx.accountNumber
@@ -177,6 +183,7 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     },
     getValue: (row, columnId) => {
       if (columnId === 'canalGate') return `${row.canal || ''} - ${row.gate || ''}`.trim()
+      if (columnId === 'riverLease') return row.riverLease == null ? '' : row.riverLease ? 'Yes' : 'No'
       return row[columnId] ?? ''
     },
     getHref: (row) => (row.id ? `/admin/turnouts/${row.id}` : null),
@@ -251,8 +258,12 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     title: 'Weir Book Items',
     columns: [
       { id: 'patron', label: 'Patron' },
+      { id: 'split', label: 'Split' },
       { id: 'acres', label: 'Acres' },
       { id: 'privateAcres', label: 'Private Acres' },
+      { id: 'deliveryName', label: 'Delivery Name' },
+      { id: 'deliveryAddress', label: 'Delivery Address' },
+      { id: 'deliveryPhone', label: 'Delivery Phone' },
       { id: 'description', label: 'Description' },
       { id: 'notes', label: 'Notes' },
     ],

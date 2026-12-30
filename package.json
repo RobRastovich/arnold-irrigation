@@ -16,6 +16,9 @@
     "db:seed": "npx tsx prisma/seed.ts",
     "db:refresh-sandbox": "npx tsx scripts/refresh-sandbox-db.ts",
     "db:import-allocations": "npx tsx scripts/import-allocations.ts",
+    "db:import-turnouts": "npx tsx scripts/import-turnouts.ts",
+    "db:import-memos": "npx tsx scripts/import-memos.ts",
+    "db:import-weir-books": "npx tsx scripts/import-weir-books.ts",
     "db:studio": "prisma studio"
   },
   "prisma": {
