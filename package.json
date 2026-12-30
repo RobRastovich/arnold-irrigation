@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "test": "playwright test",
-    "test:unit": "npx tsx --test src/lib/storage-report/*.test.ts src/lib/list-filters.test.ts src/lib/charge-types.test.ts",
+    "test:unit": "npx tsx --test src/lib/storage-report/*.test.ts src/lib/list-filters.test.ts src/lib/charge-types.test.ts src/lib/communications.test.ts",
     "test:ui": "playwright test --ui",
     "db:seed-storage-report": "npx tsx scripts/seed-storage-report.ts",
     "test:cleanup": "npx tsx scripts/cleanup-test-data.ts",
@@ -25,7 +25,9 @@
     "seed": "npx tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-pinpoint-sms-voice-v2": "^3.1200.0",
     "@aws-sdk/client-s3": "^3.1074.0",
+    "@aws-sdk/client-ses": "^3.1200.0",
     "@aws-sdk/s3-request-presigner": "^3.1074.0",
     "@prisma/client": "^5.22.0",
     "@tailwindcss/typography": "^0.5.20",

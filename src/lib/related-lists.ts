@@ -82,6 +82,32 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
       return row[columnId] ?? ''
     },
   },
+  'patron-communications': {
+    key: 'patron-communications',
+    title: 'Communications',
+    columns: [
+      { id: 'date', label: 'Date' },
+      { id: 'channel', label: 'Channel' },
+      { id: 'recipient', label: 'Recipient' },
+      { id: 'subjectBody', label: 'Subject/Body' },
+      { id: 'status', label: 'Status' },
+      { id: 'sentBy', label: 'Sent By' },
+    ],
+    fetchRecords: (ctx, token) => authGet(`/api/admin/patrons/${ctx.parentId}/communications`, token),
+    getValue: (row, columnId) => {
+      if (columnId === 'date') return formatDate(row.createdAt)
+      if (columnId === 'channel') return row.channel === 'SMS' ? 'SMS' : 'Email'
+      if (columnId === 'recipient') {
+        return row.recipientAddress
+          ? `${row.recipientName || ''} (${row.recipientAddress})`.trim()
+          : row.recipientName || ''
+      }
+      if (columnId === 'subjectBody') return row.subject || row.body || ''
+      if (columnId === 'status') return row.status || ''
+      if (columnId === 'sentBy') return row.sentBy || ''
+      return row[columnId] ?? ''
+    },
+  },
   'patron-contacts': {
     key: 'patron-contacts',
     title: 'Additional Contacts',

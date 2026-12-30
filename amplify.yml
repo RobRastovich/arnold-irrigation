@@ -13,6 +13,8 @@ frontend:
         - echo "APP_AWS_ACCESS_KEY_ID=$APP_AWS_ACCESS_KEY_ID" >> .env.production
         - echo "APP_AWS_SECRET_ACCESS_KEY=$APP_AWS_SECRET_ACCESS_KEY" >> .env.production
         - echo "APP_AWS_S3_BUCKET=$APP_AWS_S3_BUCKET" >> .env.production
+        - echo "APP_AWS_SES_FROM_EMAIL=$APP_AWS_SES_FROM_EMAIL" >> .env.production
+        - echo "APP_AWS_SMS_ORIGINATION_IDENTITY=$APP_AWS_SMS_ORIGINATION_IDENTITY" >> .env.production
         - echo "PRODUCTION_DATABASE_URL=$PRODUCTION_DATABASE_URL" >> .env.production
         - npx prisma db push --accept-data-loss
         - npm run build

@@ -31,3 +31,5 @@ npm run dev
 Do not commit directly to `main` or `development`. Branch from `main`, open a pull request into `development` (sandbox), then open a pull request into `main` (production) after it is approved.
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for branch protection, Amplify environments, and the full merge path.
+
+Patron email and SMS setup is in [COMMUNICATIONS.md](COMMUNICATIONS.md).
