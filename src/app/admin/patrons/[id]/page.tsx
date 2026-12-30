@@ -291,6 +291,7 @@ export default function PatronDetailPage() {
                   <thead>
                     <tr>
                       <th>Date</th>
+                      <th>Headgate</th>
                       <th>Created By</th>
                       <th>Note</th>
                       <th>Actions</th>
@@ -302,6 +303,7 @@ export default function PatronDetailPage() {
                         <td className="text-xs">
                           {new Date(note.timeReceived).toLocaleString()}
                         </td>
+                        <td className="text-xs">{note.headgate || '-'}</td>
                         <td className="text-xs">
                           {note.creator ? (
                             `${note.creator.firstName} ${note.creator.lastName}`
@@ -659,6 +661,14 @@ export default function PatronDetailPage() {
                   <p className="text-sm text-gray-900">
                     {new Date(selectedNote.timeReceived).toLocaleString()}
                   </p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Headgate</p>
+                  <p className="text-sm text-gray-900">{selectedNote.headgate || '-'}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">E/W</p>
+                  <p className="text-sm text-gray-900">{selectedNote.eastOrWest || '-'}</p>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">Created By</p>

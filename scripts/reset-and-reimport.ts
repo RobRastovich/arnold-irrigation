@@ -250,10 +250,14 @@ async function importWeirBooks() {
         data: {
           weirBookId,
           accountNumber,
-          acres:        parseFloat(row.Acres    || '0') || 0,
-          privateAcres: parseFloat(row.PvtAcres || '0') || 0,
-          description:  (row.Location || '').trim() || null,
-          notes:        (row.Weirmemo || '').trim() || null,
+          acres:           parseFloat(row.Acres    || '0') || 0,
+          privateAcres:    parseFloat(row.PvtAcres || '0') || 0,
+          split:           (row.Split || '').trim() || null,
+          description:     (row.Location || '').trim() || null,
+          notes:           (row.Weirmemo || '').trim() || null,
+          deliveryName:    deliveryName || null,
+          deliveryAddress: (row['Delivery Address'] || '').trim() || null,
+          deliveryPhone:   (row['Delivery Phone'] || '').trim() || null,
         },
       })
       itemCreated++
