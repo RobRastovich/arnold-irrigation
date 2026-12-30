@@ -127,6 +127,7 @@ model Patron {
   toTransactionItems    TransactionItem[] @relation("ToPatronItems")
   weirBookItems         WeirBookItem[]
   invoices              Invoice[]
+  communications        Communication[]
 
   @@map("patrons")
 }
@@ -167,8 +168,44 @@ model AdditionalContact {
   updatedAt   DateTime    @updatedAt
 
   patron      Patron      @relation(fields: [patronId], references: [id], onDelete: Cascade)
+  communications Communication[]
 
   @@map("additional_contacts")
+}
+
+enum CommunicationChannel {
+  EMAIL
+  SMS
+}
+
+enum CommunicationStatus {
+  SENT
+  FAILED
+}
+
+model Communication {
+  id                   String                 @id @default(cuid())
+  patronId             String
+  additionalContactId  String?
+  channel              CommunicationChannel
+  recipientName        String
+  recipientAddress     String
+  subject              String?
+  body                 String                 @db.Text
+  status               CommunicationStatus
+  providerMessageId    String?
+  errorMessage         String?
+  sentBy               String
+  sentById             String
+  createdAt            DateTime               @default(now())
+
+  patron               Patron                 @relation(fields: [patronId], references: [id], onDelete: Cascade)
+  additionalContact    AdditionalContact?     @relation(fields: [additionalContactId], references: [id], onDelete: SetNull)
+
+  @@map("communications")
+  @@index([patronId])
+  @@index([additionalContactId])
+  @@index([createdAt])
 }
 
 enum DocumentType {

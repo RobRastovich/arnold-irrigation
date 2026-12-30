@@ -1,7 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
-    serverComponentsExternalPackages: ['@prisma/client', 'prisma', 'pg', 'pg-copy-streams'],
+    serverComponentsExternalPackages: [
+      '@prisma/client',
+      'prisma',
+      'pg',
+      'pg-copy-streams',
+      '@aws-sdk/client-ses',
+      '@aws-sdk/client-pinpoint-sms-voice-v2',
+    ],
   },
   env: {
     DATABASE_URL: process.env.DATABASE_URL,
@@ -10,6 +17,8 @@ const nextConfig = {
     APP_AWS_ACCESS_KEY_ID: process.env.APP_AWS_ACCESS_KEY_ID,
     APP_AWS_SECRET_ACCESS_KEY: process.env.APP_AWS_SECRET_ACCESS_KEY,
     APP_AWS_S3_BUCKET: process.env.APP_AWS_S3_BUCKET,
+    APP_AWS_SES_FROM_EMAIL: process.env.APP_AWS_SES_FROM_EMAIL,
+    APP_AWS_SMS_ORIGINATION_IDENTITY: process.env.APP_AWS_SMS_ORIGINATION_IDENTITY,
   },
 }
 

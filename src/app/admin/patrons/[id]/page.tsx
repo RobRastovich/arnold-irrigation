@@ -8,6 +8,7 @@ import WindowShade from '@/components/WindowShade'
 import AddContactModal from '@/components/AddContactModal'
 import AddNoteModal from '@/components/AddNoteModal'
 import AddPatronDocumentModal from '@/components/AddPatronDocumentModal'
+import SendPatronMessageModal from '@/components/SendPatronMessageModal'
 import { RELATED_LIST_PREVIEW, relatedListHref } from '@/lib/related-lists'
 
 export default function PatronDetailPage() {
@@ -24,6 +25,8 @@ export default function PatronDetailPage() {
   const [selectedNote, setSelectedNote] = useState<any>(null)
   const [showNoteDetailModal, setShowNoteDetailModal] = useState(false)
   const [transactionItems, setTransactionItems] = useState<any[]>([])
+  const [communications, setCommunications] = useState<any[]>([])
+  const [showMessageModal, setShowMessageModal] = useState(false)
 
   useEffect(() => {
     fetchPatron()
@@ -34,6 +37,7 @@ export default function PatronDetailPage() {
       fetchTurnouts()
       fetchNotes()
       fetchTransactionItems()
+      fetchCommunications()
     }
   }, [patron])
 
@@ -107,6 +111,21 @@ export default function PatronDetailPage() {
       }
     } catch (err) {
       console.error('Error fetching transaction items:', err)
+    }
+  }
+
+  const fetchCommunications = async () => {
+    try {
+      const token = localStorage.getItem('token')
+      const response = await fetch(`/api/admin/patrons/${params.id}/communications`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setCommunications(data)
+      }
+    } catch (err) {
+      console.error('Error fetching communications:', err)
     }
   }
 
@@ -329,6 +348,70 @@ export default function PatronDetailPage() {
                         </td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              )}
+            </WindowShade>
+
+            {/* Communications - Window Shade */}
+            <WindowShade
+              title={`Communications (${communications.length})`}
+              defaultOpen={false}
+              viewAllHref={relatedListHref('patron-communications', parent)}
+              actionButton={
+                <button
+                  className="sf-btn sf-btn-secondary text-xs"
+                  onClick={() => setShowMessageModal(true)}
+                >
+                  Send Message
+                </button>
+              }
+            >
+              {communications.length === 0 ? (
+                <p className="sf-field-value text-gray-500 text-center py-2">No messages sent yet</p>
+              ) : (
+                <table className="sf-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Channel</th>
+                      <th>Recipient</th>
+                      <th>Subject/Body</th>
+                      <th>Status</th>
+                      <th>Sent By</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {communications.slice(0, RELATED_LIST_PREVIEW).map((item) => {
+                      const preview = item.subject || item.body || ''
+                      return (
+                        <tr key={item.id}>
+                          <td className="text-xs">
+                            {new Date(item.createdAt).toLocaleString()}
+                          </td>
+                          <td>{item.channel === 'SMS' ? 'SMS' : 'Email'}</td>
+                          <td>
+                            {item.recipientName}
+                            {item.recipientAddress ? ` (${item.recipientAddress})` : ''}
+                          </td>
+                          <td>
+                            {preview.length > 100 ? `${preview.substring(0, 100)}...` : preview}
+                          </td>
+                          <td>
+                            <span
+                              className={`px-2 py-0.5 text-xs font-medium rounded ${
+                                item.status === 'SENT'
+                                  ? 'bg-green-100 text-green-800'
+                                  : 'bg-red-100 text-red-800'
+                              }`}
+                            >
+                              {item.status}
+                            </span>
+                          </td>
+                          <td className="text-xs">{item.sentBy || '-'}</td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               )}
@@ -641,6 +724,13 @@ export default function PatronDetailPage() {
         onClose={() => setShowDocumentModal(false)}
         patronId={params.id as string}
         onDocumentAdded={() => { setShowDocumentModal(false); fetchPatron() }}
+      />
+      <SendPatronMessageModal
+        isOpen={showMessageModal}
+        onClose={() => setShowMessageModal(false)}
+        patronId={params.id as string}
+        patron={patron}
+        onMessageSent={fetchCommunications}
       />
       {showNoteDetailModal && selectedNote && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
