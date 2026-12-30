@@ -6,7 +6,7 @@ import Footer from '@/components/Footer'
 
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || ''
-  const isAdmin = pathname.startsWith('/admin')
+  const isAdmin = pathname.startsWith('/admin') || pathname.startsWith('/oauth')
 
   if (isAdmin) {
     return <div className="min-h-screen min-w-0">{children}</div>
