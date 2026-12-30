@@ -39,12 +39,14 @@ APP_AWS_REGION=us-west-2
 APP_AWS_ACCESS_KEY_ID=your-aws-access-key
 APP_AWS_SECRET_ACCESS_KEY=your-aws-secret-key
 APP_AWS_S3_BUCKET=arnold-irrigation
+APP_AWS_SES_FROM_EMAIL=notices@arnoldid.com
+APP_AWS_SMS_ORIGINATION_IDENTITY=+15415550100
 ```
 
 **Important notes:**
 - Use your actual RDS endpoint for `DATABASE_URL`
 - Generate a strong random string for `JWT_SECRET` (use a password manager or `openssl rand -base64 32`)
-- AWS credentials should have S3 permissions for the bucket
+- AWS credentials should have S3 permissions for the bucket, plus SES and SMS send permissions. See [COMMUNICATIONS.md](COMMUNICATIONS.md).
 
 ### 5. Database Security Group
 Ensure your RDS security group allows inbound traffic from:
