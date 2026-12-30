@@ -54,10 +54,18 @@ export async function POST(request: NextRequest) {
       accountNumber,
       canal,
       gate,
+      use,
+      split,
+      status,
       deliveredAcres,
       acresOwned,
       taxLotNumber,
       legalDescription,
+      deliveryAddress,
+      deliveryName,
+      deliveryPhone,
+      weirMemo,
+      riverLease,
     } = body
 
     // Verify patron exists
@@ -77,10 +85,23 @@ export async function POST(request: NextRequest) {
         accountNumber,
         canal,
         gate,
+        use: use || null,
+        split: split || null,
+        status: status || null,
         deliveredAcres: parseFloat(deliveredAcres),
         acresOwned: parseFloat(acresOwned),
         taxLotNumber,
         legalDescription,
+        deliveryAddress: deliveryAddress || null,
+        deliveryName: deliveryName || null,
+        deliveryPhone: deliveryPhone || null,
+        weirMemo: weirMemo || null,
+        riverLease:
+          riverLease === undefined || riverLease === ''
+            ? null
+            : typeof riverLease === 'boolean'
+              ? riverLease
+              : ['true', '1', 'yes'].includes(String(riverLease).toLowerCase()),
       },
       include: {
         notes: true,

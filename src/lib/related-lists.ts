@@ -162,10 +162,14 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     columns: [
       { id: 'canalGate', label: 'Canal/Gate' },
       { id: 'use', label: 'Use' },
+      { id: 'status', label: 'Status' },
+      { id: 'split', label: 'Split' },
       { id: 'taxLotNumber', label: 'Tax Lot' },
       { id: 'deliveredAcres', label: 'Delivered Acres' },
       { id: 'acresOwned', label: 'Acres Owned' },
       { id: 'legalDescription', label: 'Legal Description' },
+      { id: 'deliveryName', label: 'Delivery Name' },
+      { id: 'riverLease', label: 'River Lease' },
     ],
     fetchRecords: async (ctx, token) => {
       let accountNumber = ctx.accountNumber
@@ -177,6 +181,7 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     },
     getValue: (row, columnId) => {
       if (columnId === 'canalGate') return `${row.canal || ''} - ${row.gate || ''}`.trim()
+      if (columnId === 'riverLease') return row.riverLease == null ? '' : row.riverLease ? 'Yes' : 'No'
       return row[columnId] ?? ''
     },
     getHref: (row) => (row.id ? `/admin/turnouts/${row.id}` : null),

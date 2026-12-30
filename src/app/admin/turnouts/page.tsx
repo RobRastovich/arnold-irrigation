@@ -14,10 +14,17 @@ interface Turnout {
   canal: string
   gate: string
   use?: string
+  split?: string
+  status?: string
   deliveredAcres: number
   acresOwned: number
   taxLotNumber: string
   legalDescription: string
+  deliveryAddress?: string
+  deliveryName?: string
+  deliveryPhone?: string
+  weirMemo?: string
+  riverLease?: boolean | null
   patron?: {
     id: string
     firstName?: string
@@ -43,10 +50,15 @@ export default function TurnoutsPage() {
     { id: 'patronName', label: 'Patron' },
     { id: 'canalGate', label: 'Canal/Gate' },
     { id: 'use', label: 'Use' },
+    { id: 'status', label: 'Status' },
+    { id: 'split', label: 'Split' },
     { id: 'deliveredAcres', label: 'Delivered Acres' },
     { id: 'acresOwned', label: 'Acres Owned' },
     { id: 'taxLotNumber', label: 'Tax Lot' },
     { id: 'legalDescription', label: 'Legal Description' },
+    { id: 'deliveryName', label: 'Delivery Name' },
+    { id: 'deliveryAddress', label: 'Delivery Address' },
+    { id: 'riverLease', label: 'River Lease' },
   ]
 
   useEffect(() => {
@@ -147,6 +159,12 @@ export default function TurnoutsPage() {
           turnout.canal,
           turnout.gate,
           turnout.use,
+          turnout.status,
+          turnout.taxLotNumber,
+          turnout.legalDescription,
+          turnout.deliveryName,
+          turnout.deliveryAddress,
+          turnout.weirMemo,
           turnout.patron?.firstName,
           turnout.patron?.lastName,
           `${turnout.patron?.firstName ?? ''} ${turnout.patron?.lastName ?? ''}`
@@ -265,6 +283,16 @@ export default function TurnoutsPage() {
         )
       case 'use':
         return turnout.use || '-'
+      case 'status':
+        return turnout.status || '-'
+      case 'split':
+        return turnout.split || '-'
+      case 'deliveryName':
+        return turnout.deliveryName || '-'
+      case 'deliveryAddress':
+        return turnout.deliveryAddress || '-'
+      case 'riverLease':
+        return turnout.riverLease == null ? '-' : turnout.riverLease ? 'Yes' : 'No'
       case 'deliveredAcres':
         return turnout.deliveredAcres.toFixed(2)
       case 'acresOwned':

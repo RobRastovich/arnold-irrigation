@@ -9,10 +9,18 @@ interface Turnout {
   accountNumber: string
   canal: string
   gate: string
+  use?: string
+  split?: string
+  status?: string
   deliveredAcres: number
   acresOwned: number
   taxLotNumber: string
   legalDescription: string
+  deliveryAddress?: string
+  deliveryName?: string
+  deliveryPhone?: string
+  weirMemo?: string
+  riverLease?: boolean | null
 }
 
 export default function EditTurnoutPage({ params }: { params: { id: string } }) {
@@ -25,10 +33,18 @@ export default function EditTurnoutPage({ params }: { params: { id: string } }) 
   const [formData, setFormData] = useState({
     canal: '',
     gate: '',
+    use: '',
+    split: '',
+    status: '',
     deliveredAcres: '',
     acresOwned: '',
     taxLotNumber: '',
     legalDescription: '',
+    deliveryAddress: '',
+    deliveryName: '',
+    deliveryPhone: '',
+    weirMemo: '',
+    riverLease: false,
   })
 
   useEffect(() => {
@@ -53,10 +69,18 @@ export default function EditTurnoutPage({ params }: { params: { id: string } }) 
       setFormData({
         canal: data.canal,
         gate: data.gate,
+        use: data.use || '',
+        split: data.split || '',
+        status: data.status || '',
         deliveredAcres: data.deliveredAcres.toString(),
         acresOwned: data.acresOwned.toString(),
         taxLotNumber: data.taxLotNumber || '',
         legalDescription: data.legalDescription || '',
+        deliveryAddress: data.deliveryAddress || '',
+        deliveryName: data.deliveryName || '',
+        deliveryPhone: data.deliveryPhone || '',
+        weirMemo: data.weirMemo || '',
+        riverLease: Boolean(data.riverLease),
       })
     } catch (err) {
       setError('Error loading turnout')
@@ -96,7 +120,9 @@ export default function EditTurnoutPage({ params }: { params: { id: string } }) 
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
+    const { name, type } = e.target
+    const value = type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value
+    setFormData({ ...formData, [name]: value })
   }
 
   if (loading) {
@@ -181,6 +207,63 @@ export default function EditTurnoutPage({ params }: { params: { id: string } }) 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Use
+                </label>
+                <input
+                  type="text"
+                  name="use"
+                  value={formData.use}
+                  onChange={handleChange}
+                  maxLength={50}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Split
+                </label>
+                <input
+                  type="text"
+                  name="split"
+                  value={formData.split}
+                  onChange={handleChange}
+                  maxLength={50}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Status
+                </label>
+                <input
+                  type="text"
+                  name="status"
+                  value={formData.status}
+                  onChange={handleChange}
+                  maxLength={50}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              </div>
+              <div className="flex items-end pb-2">
+                <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                  <input
+                    type="checkbox"
+                    name="riverLease"
+                    checked={formData.riverLease}
+                    onChange={handleChange}
+                    className="rounded border-gray-300"
+                  />
+                  River Lease
+                </label>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Delivered Acres *
                 </label>
                 <input
@@ -232,6 +315,62 @@ export default function EditTurnoutPage({ params }: { params: { id: string } }) 
                 value={formData.legalDescription}
                 onChange={handleChange}
                 maxLength={255}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Delivery Address
+              </label>
+              <input
+                type="text"
+                name="deliveryAddress"
+                value={formData.deliveryAddress}
+                onChange={handleChange}
+                maxLength={255}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Delivery Name
+                </label>
+                <input
+                  type="text"
+                  name="deliveryName"
+                  value={formData.deliveryName}
+                  onChange={handleChange}
+                  maxLength={255}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Delivery Phone
+                </label>
+                <input
+                  type="text"
+                  name="deliveryPhone"
+                  value={formData.deliveryPhone}
+                  onChange={handleChange}
+                  maxLength={50}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Weir Memo
+              </label>
+              <textarea
+                name="weirMemo"
+                value={formData.weirMemo}
+                onChange={handleChange}
                 rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
               />

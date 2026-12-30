@@ -202,10 +202,17 @@ model Turnout {
   canal             String   @db.VarChar(255)
   gate              String   @db.VarChar(255)
   use               String?  @db.VarChar(50)
-  deliveredAcres     Float
+  split             String?  @db.VarChar(50)
+  status            String?  @db.VarChar(50)
+  deliveredAcres    Float
   acresOwned        Float
   taxLotNumber      String   @db.VarChar(255)
   legalDescription  String   @db.VarChar(255)
+  deliveryAddress   String?  @db.VarChar(255)
+  deliveryName      String?  @db.VarChar(255)
+  deliveryPhone     String?  @db.VarChar(50)
+  weirMemo          String?  @db.Text
+  riverLease        Boolean?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
