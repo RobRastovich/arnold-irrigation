@@ -784,6 +784,77 @@ const catalog: CatalogTool[] = [
     mapArgs: (args) => ({ body: { startDate: args.startDate, endDate: args.endDate } }),
   },
   {
+    name: 'get_snowpack_summary',
+    description:
+      'Get Upper Deschutes-Crooked SNOTEL snowpack, precipitation, and snow depth versus the 1991-2020 median. Use this for water-year analysis.',
+    feature: 'snowpack',
+    method: 'GET',
+    route: '/api/admin/snotel',
+    inputSchema: z.object({ date: optionalString }),
+    readOnly: true,
+    mapArgs: (args) => ({ query: { date: args.date } }),
+  },
+  {
+    name: 'list_snotel_stations',
+    description: 'List the NRCS SNOTEL stations stored for the Upper Deschutes-Crooked basin.',
+    feature: 'snowpack',
+    method: 'GET',
+    route: '/api/admin/snotel',
+    inputSchema: z.object({}),
+    readOnly: true,
+    mapArgs: () => ({}),
+  },
+  {
+    name: 'get_snotel_daily',
+    description:
+      'Get stored daily SNOTEL values. element is WTEQ (snow water equivalent), PREC (water-year precipitation), or SNWD (snow depth).',
+    feature: 'snowpack',
+    method: 'GET',
+    route: '/api/admin/snotel/daily',
+    inputSchema: z.object({
+      beginDate: z.string(),
+      endDate: z.string(),
+      element: optionalString,
+      stationTriplet: optionalString,
+    }),
+    readOnly: true,
+    mapArgs: (args) => ({
+      query: {
+        beginDate: args.beginDate,
+        endDate: args.endDate,
+        element: args.element,
+        stationTriplet: args.stationTriplet,
+      },
+    }),
+  },
+  {
+    name: 'get_snowpack_history',
+    description:
+      'Compare basin snowpack or precipitation on the same month-day across water years. monthDay is MM-DD, for example 04-01.',
+    feature: 'snowpack',
+    method: 'GET',
+    route: '/api/admin/snotel/history',
+    inputSchema: z.object({
+      monthDay: z.string(),
+      element: optionalString,
+    }),
+    readOnly: true,
+    mapArgs: (args) => ({ query: { monthDay: args.monthDay, element: args.element } }),
+  },
+  {
+    name: 'refresh_snotel_data',
+    description:
+      'Download Upper Deschutes-Crooked SNOTEL daily values from the NRCS AWDB REST API and store them. Defaults to the current water year. Full history uses the import script.',
+    feature: 'snowpack',
+    method: 'POST',
+    route: '/api/admin/snotel/refresh',
+    inputSchema: z.object({
+      beginDate: optionalString,
+      endDate: optionalString,
+    }),
+    mapArgs: (args) => ({ body: { beginDate: args.beginDate, endDate: args.endDate } }),
+  },
+  {
     name: 'list_pages',
     description: 'List CMS pages.',
     feature: 'pages',
