@@ -23,6 +23,13 @@ describe('feature-filtered MCP tools', () => {
     assert.equal(admin.includes('refresh_sandbox'), true)
   })
 
+  it('shows snowpack tools when the staff user has the snowpack feature', () => {
+    const names = listAllowedToolNames({ role: 'STAFF' }, ['snowpack'])
+    assert.equal(names.includes('get_snowpack_summary'), true)
+    assert.equal(names.includes('refresh_snotel_data'), true)
+    assert.equal(names.includes('list_storage_reports'), false)
+  })
+
   it('requires admin role for sandbox tools', () => {
     assert.equal(canUseTool({ role: 'STAFF' }, [], { feature: 'sandbox', adminOnly: true }), false)
     assert.equal(canUseTool({ role: 'ADMIN' }, [], { feature: 'sandbox', adminOnly: true }), true)

@@ -35,3 +35,5 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for branch protection, Amplify environments, 
 Patron email and SMS setup is in [COMMUNICATIONS.md](COMMUNICATIONS.md).
 
 Staff MCP access is in [MCP.md](MCP.md).
+
+Upper Deschutes-Crooked SNOTEL snowpack is stored from the [NRCS AWDB REST API](https://wcc.sc.egov.usda.gov/awdbRestApi/swagger-ui/index.html#/Data/getData). After `npx prisma db push`, run `npm run db:import-snotel` to load the historical daily series.

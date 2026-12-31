@@ -970,3 +970,56 @@ model StorageReportResult {
 
   @@map("storage_report_results")
 }
+
+enum SnotelElement {
+  WTEQ
+  PREC
+  SNWD
+}
+
+model SnotelStation {
+  id              String   @id @default(cuid())
+  stationTriplet  String   @unique
+  stationId       String
+  stateCode       String
+  networkCode     String
+  name            String
+  huc             String?
+  countyName      String?
+  elevationFt     Float?
+  latitude        Float?
+  longitude       Float?
+  shefId          String?
+  beginDate       DateTime? @db.Date
+  basinKey        String    @default("upper_deschutes-crooked")
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  lastSyncedAt    DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  values          SnotelDailyValue[]
+
+  @@index([basinKey])
+  @@map("snotel_stations")
+}
+
+model SnotelDailyValue {
+  id          String        @id @default(cuid())
+  stationId   String
+  date        DateTime      @db.Date
+  element     SnotelElement
+  value       Float
+  median      Float?
+  qcFlag      String?
+  qaFlag      String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  station     SnotelStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@unique([stationId, date, element])
+  @@index([date])
+  @@index([element, date])
+  @@map("snotel_daily_values")
+}

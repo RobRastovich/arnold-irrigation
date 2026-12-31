@@ -5,6 +5,7 @@ export type McpFeature =
   | 'invoices'
   | 'weir-books'
   | 'storage-reports'
+  | 'snowpack'
   | 'pages'
   | 'meetings'
   | 'navigation'
