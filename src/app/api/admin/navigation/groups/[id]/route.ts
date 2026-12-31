@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient } from '@prisma/client'
 import { authenticateRequest } from '@/lib/api-auth'
+import { clearPagesForDeletedNavLinks } from '@/lib/cms-page-nav'
 
 const prisma = new PrismaClient()
 
@@ -45,6 +46,19 @@ export async function DELETE(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    const group = await prisma.navGroup.findUnique({
+      where: { id: params.id },
+      include: { links: true },
+    })
+    if (!group) {
+      return NextResponse.json({ error: 'Group not found' }, { status: 404 })
+    }
+
+    await clearPagesForDeletedNavLinks(group.links)
+    await prisma.cmsPage.updateMany({
+      where: { navGroupId: params.id },
+      data: { showInNav: false, navGroupId: null },
+    })
     await prisma.navGroup.delete({ where: { id: params.id } })
     return NextResponse.json({ success: true })
   } catch (error: any) {

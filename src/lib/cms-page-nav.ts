@@ -11,6 +11,10 @@ export function cmsPagePath(slug: string) {
   return `/${slug.trim().replace(/^\/+/, '')}`
 }
 
+export function slugFromNavUrl(url: string) {
+  return url.trim().replace(/^\/+/, '').replace(/\/+$/, '')
+}
+
 export function linkMatchesPage(
   link: { url: string; cmsPageId?: string | null },
   page: { id: string; slug: string }
@@ -142,6 +146,34 @@ export async function removeCmsPageNav(page: { id: string; slug: string }) {
   if (existing) {
     await prisma.navLink.delete({ where: { id: existing.id } })
   }
+}
+
+export async function clearPagesForDeletedNavLinks(
+  links: Array<{ cmsPageId?: string | null; url: string }>
+) {
+  const pageIds = Array.from(
+    new Set(links.map((link) => link.cmsPageId).filter((id): id is string => Boolean(id)))
+  )
+  const slugs = Array.from(
+    new Set(
+      links
+        .filter((link) => !link.cmsPageId)
+        .map((link) => slugFromNavUrl(link.url))
+        .filter(Boolean)
+    )
+  )
+
+  if (pageIds.length === 0 && slugs.length === 0) return
+
+  await prisma.cmsPage.updateMany({
+    where: {
+      OR: [
+        ...(pageIds.length ? [{ id: { in: pageIds } }] : []),
+        ...(slugs.length ? [{ slug: { in: slugs } }] : []),
+      ],
+    },
+    data: { showInNav: false },
+  })
 }
 
 export async function assertNavGroupExists(navGroupId: string | null | undefined) {
