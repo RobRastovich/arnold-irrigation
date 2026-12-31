@@ -13,6 +13,7 @@ interface RichTextEditorProps {
   content: string
   onChange: (html: string) => void
   placeholder?: string
+  uploadEndpoint?: string
 }
 
 const IMAGE_SIZES = [
@@ -22,7 +23,12 @@ const IMAGE_SIZES = [
   { label: 'Full', width: null },
 ] as const
 
-export default function RichTextEditor({ content, onChange, placeholder }: RichTextEditorProps) {
+export default function RichTextEditor({
+  content,
+  onChange,
+  placeholder,
+  uploadEndpoint = '/api/admin/pages/upload',
+}: RichTextEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const editor = useEditor({
@@ -72,7 +78,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
     if (!editor) return
     try {
       const token = localStorage.getItem('token')
-      const res = await fetch('/api/admin/pages/upload', {
+      const res = await fetch(uploadEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ fileName: file.name, contentType: file.type }),
