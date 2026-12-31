@@ -66,6 +66,21 @@ async function seedFeatures() {
         })
       }
     }
+
+    const meetingsFeature = await prisma.feature.findUnique({ where: { key: 'meetings' } })
+    if (meetingsFeature) {
+      const staffUsers = await prisma.user.findMany({
+        where: { role: { in: ['ADMIN', 'STAFF'] } },
+        select: { id: true },
+      })
+      for (const user of staffUsers) {
+        await prisma.userFeature.upsert({
+          where: { userId_featureId: { userId: user.id, featureId: meetingsFeature.id } },
+          update: {},
+          create: { userId: user.id, featureId: meetingsFeature.id },
+        })
+      }
+    }
   }
 }
 
