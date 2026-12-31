@@ -43,6 +43,7 @@ const ROUTE_LOADERS: Record<string, () => Promise<any>> = {
   '/api/admin/pages': () => import('@/app/api/admin/pages/route'),
   '/api/admin/pages/:id': () => import('@/app/api/admin/pages/[id]/route'),
   '/api/admin/pages/upload': () => import('@/app/api/admin/pages/upload/route'),
+  '/api/admin/pages/menu': () => import('@/app/api/admin/pages/menu/route'),
   '/api/admin/navigation': () => import('@/app/api/admin/navigation/route'),
   '/api/admin/navigation/groups': () => import('@/app/api/admin/navigation/groups/route'),
   '/api/admin/navigation/groups/:id': () => import('@/app/api/admin/navigation/groups/[id]/route'),

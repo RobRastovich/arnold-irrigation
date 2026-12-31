@@ -64,6 +64,9 @@ export default function EditPagePage() {
         status: pageData.status,
         metaTitle: pageData.metaTitle || '',
         metaDesc: pageData.metaDesc || '',
+        showInNav: Boolean(pageData.showInNav),
+        navGroupId: pageData.navGroupId || '',
+        navLabel: pageData.navLabel || '',
       }}
     />
   )

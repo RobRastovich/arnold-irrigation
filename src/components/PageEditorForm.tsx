@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import AdminSidebar from '@/components/AdminSidebar'
 import RichTextEditor from '@/components/RichTextEditor'
@@ -12,6 +12,14 @@ interface PageFormData {
   status: 'DRAFT' | 'PUBLISHED'
   metaTitle: string
   metaDesc: string
+  showInNav: boolean
+  navGroupId: string
+  navLabel: string
+}
+
+interface NavGroupOption {
+  id: string
+  label: string
 }
 
 interface PageEditorFormProps {
@@ -38,10 +46,24 @@ export default function PageEditorForm({ initialData, pageId, mode }: PageEditor
     status: initialData?.status || 'DRAFT',
     metaTitle: initialData?.metaTitle || '',
     metaDesc: initialData?.metaDesc || '',
+    showInNav: initialData?.showInNav || false,
+    navGroupId: initialData?.navGroupId || '',
+    navLabel: initialData?.navLabel || '',
   })
+  const [navGroups, setNavGroups] = useState<NavGroupOption[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(mode === 'edit')
+
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    fetch('/api/admin/pages/menu', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : { groups: [] }))
+      .then((data) => setNavGroups(data.groups || []))
+      .catch(() => setNavGroups([]))
+  }, [])
 
   const handleTitleChange = (title: string) => {
     setForm((prev) => ({
@@ -230,6 +252,65 @@ export default function PageEditorForm({ initialData, pageId, mode }: PageEditor
                     </span>
                   </label>
                 </div>
+              </div>
+
+              {/* Website menu */}
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                <h3 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Website Menu</h3>
+                <label className="flex items-start gap-3 cursor-pointer" htmlFor="show-in-nav">
+                  <input
+                    id="show-in-nav"
+                    type="checkbox"
+                    checked={form.showInNav}
+                    onChange={(e) => setForm((p) => ({ ...p, showInNav: e.target.checked }))}
+                    className="mt-1 text-primary-600"
+                  />
+                  <span className="text-sm">
+                    <span className="font-medium">Show in the public menu</span>
+                    <span className="block text-xs text-gray-500">
+                      Published pages appear in the header after you save. Drafts stay hidden until published.
+                    </span>
+                  </span>
+                </label>
+
+                {form.showInNav && (
+                  <div className="mt-4 space-y-3">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1" htmlFor="nav-group">
+                        Menu location
+                      </label>
+                      <select
+                        id="nav-group"
+                        value={form.navGroupId}
+                        onChange={(e) => setForm((p) => ({ ...p, navGroupId: e.target.value }))}
+                        className="sf-input w-full text-sm"
+                      >
+                        <option value="">Top-level menu</option>
+                        {navGroups.map((group) => (
+                          <option key={group.id} value={group.id}>
+                            {group.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1" htmlFor="nav-label">
+                        Menu label
+                      </label>
+                      <input
+                        id="nav-label"
+                        type="text"
+                        value={form.navLabel}
+                        onChange={(e) => setForm((p) => ({ ...p, navLabel: e.target.value }))}
+                        className="sf-input w-full text-sm"
+                        placeholder={form.title || 'Uses the page title'}
+                      />
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      Reorder or regroup links later in Website → Web Menus.
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* SEO */}

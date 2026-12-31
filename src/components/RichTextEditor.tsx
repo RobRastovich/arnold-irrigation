@@ -2,18 +2,25 @@
 
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import Image from '@tiptap/extension-image'
 import Link from '@tiptap/extension-link'
 import TextAlign from '@tiptap/extension-text-align'
 import Underline from '@tiptap/extension-underline'
 import Placeholder from '@tiptap/extension-placeholder'
 import { useCallback, useRef } from 'react'
+import { CmsImage, type ImageAlign } from '@/lib/cms-image'
 
 interface RichTextEditorProps {
   content: string
   onChange: (html: string) => void
   placeholder?: string
 }
+
+const IMAGE_SIZES = [
+  { label: 'Small', width: 180 },
+  { label: 'Medium', width: 320 },
+  { label: 'Large', width: 480 },
+  { label: 'Full', width: null },
+] as const
 
 export default function RichTextEditor({ content, onChange, placeholder }: RichTextEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -22,12 +29,23 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
     extensions: [
       StarterKit,
       Underline,
-      Image.configure({ inline: false, allowBase64: false }),
+      CmsImage.configure({
+        inline: false,
+        allowBase64: false,
+        resize: {
+          enabled: true,
+          directions: ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'left', 'right'],
+          minWidth: 80,
+          minHeight: 40,
+          alwaysPreserveAspectRatio: true,
+        },
+      }),
       Link.configure({ openOnClick: false, HTMLAttributes: { class: 'text-primary-600 underline' } }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Placeholder.configure({ placeholder: placeholder || 'Start writing...' }),
     ],
     content,
+    shouldRerenderOnTransaction: true,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML())
     },
@@ -64,6 +82,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
 
       await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
       editor.chain().focus().setImage({ src: publicUrl, alt: file.name }).run()
+      editor.chain().focus().updateAttributes('image', { align: 'center' }).run()
     } catch (err) {
       console.error('Image upload failed:', err)
       alert('Image upload failed. Please try again.')
@@ -72,10 +91,23 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
 
   if (!editor) return null
 
+  const imageSelected = editor.isActive('image')
+  const imageAlign = (editor.getAttributes('image').align || 'center') as ImageAlign
+  const imageWidth = editor.getAttributes('image').width as number | null
+
+  const setImageAlign = (align: ImageAlign) => {
+    editor.chain().focus().updateAttributes('image', { align }).run()
+  }
+
+  const setImageWidth = (width: number | null) => {
+    editor.chain().focus().updateAttributes('image', { width, height: null }).run()
+  }
+
   const toolbarBtn = (active: boolean, onClick: () => void, title: string, children: React.ReactNode) => (
     <button
       type="button"
       title={title}
+      onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       className={`px-2 py-1.5 rounded text-sm font-medium transition ${
         active ? 'bg-primary-600 text-white' : 'text-gray-700 hover:bg-gray-100'
@@ -118,6 +150,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
         <button
           type="button"
           title="Insert Image"
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => fileInputRef.current?.click()}
           className="px-2 py-1.5 rounded text-sm font-medium text-gray-700 hover:bg-gray-100 transition"
         >
@@ -140,6 +173,25 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
         {toolbarBtn(false, () => editor.chain().focus().undo().run(), 'Undo', '↩')}
         {toolbarBtn(false, () => editor.chain().focus().redo().run(), 'Redo', '↪')}
       </div>
+
+      {imageSelected && (
+        <div className="border-b border-gray-200 bg-white px-2 py-2 flex flex-wrap gap-1 items-center">
+          <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 mr-1">Image</span>
+          {toolbarBtn(imageAlign === 'left', () => setImageAlign('left'), 'Wrap text on the right', 'Wrap left')}
+          {toolbarBtn(imageAlign === 'center', () => setImageAlign('center'), 'Center image', 'Center')}
+          {toolbarBtn(imageAlign === 'right', () => setImageAlign('right'), 'Wrap text on the left', 'Wrap right')}
+          <span className="w-px h-6 bg-gray-300 mx-1" />
+          {IMAGE_SIZES.map((size) =>
+            toolbarBtn(
+              size.width === null ? !imageWidth : imageWidth === size.width,
+              () => setImageWidth(size.width),
+              size.width ? `Resize image to ${size.width}px` : 'Use full image width',
+              size.label
+            )
+          )}
+          <span className="text-xs text-gray-500 ml-1">Drag a corner to resize</span>
+        </div>
+      )}
 
       {/* Editor area */}
       <div className="bg-white">
