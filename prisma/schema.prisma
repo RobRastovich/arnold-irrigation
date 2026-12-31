@@ -701,6 +701,35 @@ model CmsPage {
   @@index([status])
 }
 
+enum MeetingStatus {
+  SCHEDULED
+  CANCELLED
+}
+
+model PublicMeeting {
+  id             String        @id @default(cuid())
+  title          String
+  startsAt       DateTime
+  endsAt         DateTime?
+  location       String?
+  publicNotes    String?       @db.Text
+  status         MeetingStatus @default(SCHEDULED)
+  showOnWebsite  Boolean       @default(true)
+  agenda         String?       @db.Text
+  agendaStatus   PageStatus    @default(DRAFT)
+  minutes        String?       @db.Text
+  minutesStatus  PageStatus    @default(DRAFT)
+  createdBy      String
+  updatedBy      String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@map("public_meetings")
+  @@index([startsAt])
+  @@index([showOnWebsite])
+  @@index([status])
+}
+
 model SavedListView {
   id          String   @id @default(cuid())
   name        String

@@ -9,7 +9,7 @@ import AdminEnvBadge from '@/components/AdminEnvBadge'
 const MENU_GROUPS: { id: string; label: string; keys: string[] }[] = [
   { id: 'office', label: 'Office', keys: ['patrons', 'turnouts', 'rates', 'invoices'] },
   { id: 'operations', label: 'Operations', keys: ['weir-books', 'storage-reports'] },
-  { id: 'website', label: 'Website', keys: ['pages', 'navigation'] },
+  { id: 'website', label: 'Website', keys: ['pages', 'meetings', 'navigation'] },
   { id: 'support', label: 'Support', keys: ['tickets', 'schedulers'] },
   { id: 'system', label: 'System', keys: ['audit-logs', 'users', 'features', 'sandbox'] },
 ]

@@ -6,6 +6,7 @@ export type McpFeature =
   | 'weir-books'
   | 'storage-reports'
   | 'pages'
+  | 'meetings'
   | 'navigation'
   | 'tickets'
   | 'schedulers'
