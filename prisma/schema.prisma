@@ -658,6 +658,7 @@ model NavGroup {
   updatedAt DateTime  @updatedAt
 
   links     NavLink[]
+  pages     CmsPage[]
 
   @@map("nav_groups")
 }
@@ -665,6 +666,7 @@ model NavGroup {
 model NavLink {
   id         String    @id @default(cuid())
   groupId    String?
+  cmsPageId  String?   @unique
   label      String
   url        String
   sortOrder  Int       @default(0)
@@ -673,6 +675,7 @@ model NavLink {
   updatedAt  DateTime  @updatedAt
 
   group      NavGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  cmsPage    CmsPage?  @relation(fields: [cmsPageId], references: [id], onDelete: Cascade)
 
   @@map("nav_links")
   @@index([groupId])
@@ -691,14 +694,21 @@ model CmsPage {
   status      PageStatus @default(DRAFT)
   metaTitle   String?
   metaDesc    String?
+  showInNav   Boolean    @default(false)
+  navGroupId  String?
+  navLabel    String?
   createdBy   String
   updatedBy   String
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
+  navGroup    NavGroup?  @relation(fields: [navGroupId], references: [id], onDelete: SetNull)
+  navLink     NavLink?
+
   @@map("cms_pages")
   @@index([slug])
   @@index([status])
+  @@index([navGroupId])
 }
 
 enum MeetingStatus {
