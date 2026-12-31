@@ -81,6 +81,21 @@ async function seedFeatures() {
         })
       }
     }
+
+    const snowpackFeature = await prisma.feature.findUnique({ where: { key: 'snowpack' } })
+    if (snowpackFeature) {
+      const staffUsers = await prisma.user.findMany({
+        where: { role: { in: ['ADMIN', 'STAFF'] } },
+        select: { id: true },
+      })
+      for (const user of staffUsers) {
+        await prisma.userFeature.upsert({
+          where: { userId_featureId: { userId: user.id, featureId: snowpackFeature.id } },
+          update: {},
+          create: { userId: user.id, featureId: snowpackFeature.id },
+        })
+      }
+    }
   }
 }
 

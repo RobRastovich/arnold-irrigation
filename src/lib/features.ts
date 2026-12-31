@@ -16,6 +16,7 @@ export const FEATURE_CATALOG: FeatureDefinition[] = [
   { key: 'invoices', name: 'Assessments', href: '/admin/invoices', icon: '🧾', sortOrder: 50, pagePrefixes: ['/admin/invoices'], apiPrefixes: ['/api/admin/invoices'] },
   { key: 'weir-books', name: 'Weir Book', href: '/admin/weir-books', icon: '📖', sortOrder: 60, pagePrefixes: ['/admin/weir-books'], apiPrefixes: ['/api/admin/weir-books'] },
   { key: 'storage-reports', name: 'Storage Report', href: '/admin/storage-reports', icon: '🏞️', sortOrder: 65, pagePrefixes: ['/admin/storage-reports'], apiPrefixes: ['/api/admin/storage-reports'] },
+  { key: 'snowpack', name: 'Snowpack', href: '/admin/snotel', icon: '❄️', sortOrder: 66, pagePrefixes: ['/admin/snotel'], apiPrefixes: ['/api/admin/snotel'] },
   { key: 'pages', name: 'Web Pages', href: '/admin/pages', icon: '📄', sortOrder: 70, pagePrefixes: ['/admin/pages'], apiPrefixes: ['/api/admin/pages'] },
   { key: 'meetings', name: 'Public Meetings', href: '/admin/meetings', icon: '📅', sortOrder: 75, pagePrefixes: ['/admin/meetings'], apiPrefixes: ['/api/admin/meetings'] },
   { key: 'navigation', name: 'Web Menus', href: '/admin/navigation', icon: '🔗', sortOrder: 80, pagePrefixes: ['/admin/navigation'], apiPrefixes: ['/api/admin/navigation'] },

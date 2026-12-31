@@ -34,3 +34,14 @@ Presign tools still exist for the same S3 flow as the website. Upload tools acce
 ## Destructive operations
 
 Deletes, audit purge, and sandbox refresh keep the same API guards as the admin portal. Sandbox refresh still requires `confirm: "REFRESH"`.
+
+## Snowpack
+
+Staff with the Snowpack feature can query stored NRCS SNOTEL data for the Upper Deschutes-Crooked basin:
+
+- `get_snowpack_summary` — current or dated basin snow water, precipitation, and snow depth versus median
+- `get_snotel_daily` — stored daily station values
+- `get_snowpack_history` — same month-day comparison across water years
+- `refresh_snotel_data` — download recent AWDB REST API values into the database
+
+Load the full period of record with `npm run db:import-snotel` after `prisma db push`.
