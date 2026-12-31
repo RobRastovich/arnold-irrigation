@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { cmsPagePath, linkMatchesPage, parseMenuPlacement } from './cms-page-nav'
+import { cmsPagePath, linkMatchesPage, parseMenuPlacement, slugFromNavUrl } from './cms-page-nav'
 
 describe('cmsPagePath', () => {
   it('normalizes slugs to a site path', () => {
@@ -34,6 +34,14 @@ describe('linkMatchesPage', () => {
       linkMatchesPage({ url: '/staff', cmsPageId: 'page-2' }, { id: 'page-1', slug: 'staff' }),
       false
     )
+  })
+})
+
+describe('slugFromNavUrl', () => {
+  it('strips leading and trailing slashes from a menu URL', () => {
+    assert.equal(slugFromNavUrl('/staff'), 'staff')
+    assert.equal(slugFromNavUrl('district/history'), 'district/history')
+    assert.equal(slugFromNavUrl('/board-of-directors/'), 'board-of-directors')
   })
 })
 

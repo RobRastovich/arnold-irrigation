@@ -3,45 +3,19 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-
-interface NavLink {
-  id: string
-  label: string
-  url: string
-  openInNew: boolean
-  sortOrder: number
-}
-
-interface NavGroup {
-  id: string
-  label: string
-  sortOrder: number
-  links: NavLink[]
-}
-
-interface NavData {
-  groups: NavGroup[]
-  topLevelLinks: NavLink[]
-}
+import { usePublicNavigation, type PublicNavLink } from '@/lib/use-public-navigation'
 
 export default function Header() {
   const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [openGroupId, setOpenGroupId] = useState<string | null>(null)
-  const [navData, setNavData] = useState<NavData>({ groups: [], topLevelLinks: [] })
+  const navData = usePublicNavigation()
   const headerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     setOpenGroupId(null)
     setMobileMenuOpen(false)
   }, [pathname])
-
-  useEffect(() => {
-    fetch('/api/navigation')
-      .then((r) => r.json())
-      .then((data) => setNavData(data))
-      .catch(() => {})
-  }, [])
 
   useEffect(() => {
     const closeOnOutsideClick = (event: MouseEvent) => {
@@ -60,7 +34,7 @@ export default function Header() {
     }
   }, [])
 
-  const linkProps = (link: NavLink) => ({
+  const linkProps = (link: PublicNavLink) => ({
     href: link.url,
     ...(link.openInNew ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
   })

@@ -1,6 +1,13 @@
+'use client'
+
 import Link from 'next/link'
+import { usePublicNavigation } from '@/lib/use-public-navigation'
 
 export default function Footer() {
+  const navData = usePublicNavigation()
+  const districtGroup = navData.groups.find((group) => group.label === 'The District')
+  const districtLinks = [...(districtGroup?.links ?? [])].sort((a, b) => a.sortOrder - b.sortOrder)
+
   return (
     <footer className="bg-primary-900 text-white">
       <div className="container mx-auto px-4 py-12">
@@ -42,28 +49,19 @@ export default function Footer() {
 
           {/* District */}
           <div>
-            <h3 className="text-lg font-bold mb-4">The District</h3>
+            <h3 className="text-lg font-bold mb-4">{districtGroup?.label || 'The District'}</h3>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/district/history" className="text-primary-200 hover:text-white transition">
-                  History
-                </Link>
-              </li>
-              <li>
-                <Link href="/district/board" className="text-primary-200 hover:text-white transition">
-                  Board of Directors
-                </Link>
-              </li>
-              <li>
-                <Link href="/district/staff" className="text-primary-200 hover:text-white transition">
-                  Staff
-                </Link>
-              </li>
-              <li>
-                <Link href="/district/meetings" className="text-primary-200 hover:text-white transition">
-                  Board Meetings
-                </Link>
-              </li>
+              {districtLinks.map((link) => (
+                <li key={link.id}>
+                  <Link
+                    href={link.url}
+                    className="text-primary-200 hover:text-white transition"
+                    {...(link.openInNew ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
