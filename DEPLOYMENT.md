@@ -41,6 +41,7 @@ APP_AWS_SECRET_ACCESS_KEY=your-aws-secret-key
 APP_AWS_S3_BUCKET=arnold-irrigation
 APP_AWS_SES_FROM_EMAIL=notices@arnoldid.com
 APP_AWS_SMS_ORIGINATION_IDENTITY=+15415550100
+APP_PUBLIC_URL=https://main.dy2hpp2anstzb.amplifyapp.com
 ```
 
 **Important notes:**
@@ -96,7 +97,7 @@ Do not push commits straight to `main` or `development`. If `development` has ot
 - Amplify branch stage: DEVELOPMENT (same Amplify app, separate hosting environment)
 - Database: `arnold_irrigation_dev` on the same RDS instance (isolated from production data)
 - URL: `https://development.dy2hpp2anstzb.amplifyapp.com`
-- App-level Amplify env vars are shared (S3, AWS keys). The sandbox branch overrides `DATABASE_URL` and `JWT_SECRET`.
+- App-level Amplify env vars are shared (S3, AWS keys). The sandbox branch overrides `DATABASE_URL`, `JWT_SECRET`, and `APP_PUBLIC_URL`.
 - Set `PRODUCTION_DATABASE_URL` on the **development** branch only (the production `DATABASE_URL`). The admin Sandbox page uses it to copy production into `arnold_irrigation_dev`. Never set this on `main`.
 - Auto-build is on for `development` and `main` only. Feature branches do not deploy unless you connect them.
 

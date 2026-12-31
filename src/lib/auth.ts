@@ -24,9 +24,39 @@ export function generateToken(payload: JWTPayload): string {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' })
 }
 
+export function generateInternalToken(payload: JWTPayload): string {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: '5m' })
+}
+
 export function verifyToken(token: string): JWTPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload
+    const payload = jwt.verify(token, JWT_SECRET) as JWTPayload & { tokenUse?: string }
+    if (payload.tokenUse === 'mcp') return null
+    return payload
+  } catch (error) {
+    return null
+  }
+}
+
+export interface McpAccessTokenPayload extends JWTPayload {
+  tokenUse: 'mcp'
+  aud: string
+  exp: number
+}
+
+export function generateMcpAccessToken(payload: JWTPayload, audience: string): string {
+  return jwt.sign({ ...payload, tokenUse: 'mcp' }, JWT_SECRET, {
+    expiresIn: '1h',
+    audience,
+  })
+}
+
+export function verifyMcpAccessToken(token: string, audience: string): McpAccessTokenPayload | null {
+  try {
+    const payload = jwt.verify(token, JWT_SECRET, { audience }) as McpAccessTokenPayload
+    if (payload.tokenUse !== 'mcp') return null
+    if (!payload.userId || !payload.email || !payload.role) return null
+    return payload
   } catch (error) {
     return null
   }
