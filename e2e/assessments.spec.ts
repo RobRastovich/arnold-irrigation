@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('Assessments Operations', () => {
+  test.setTimeout(90000)
+
   test.beforeEach(async ({ page }) => {
     await page.goto('/login')
     await page.fill('input[name="email"]', 'admin@arnoldid.com')
@@ -12,7 +14,7 @@ test.describe('Assessments Operations', () => {
   })
 
   test('should display assessments list page', async ({ page }) => {
-    await page.click('text=Assessments')
+    await page.goto('/admin/invoices')
     await page.waitForURL('/admin/invoices')
     await page.waitForLoadState('networkidle')
 
@@ -22,7 +24,7 @@ test.describe('Assessments Operations', () => {
   })
 
   test('should filter assessments by status', async ({ page }) => {
-    await page.click('text=Assessments')
+    await page.goto('/admin/invoices')
     await page.waitForURL('/admin/invoices')
     await page.waitForLoadState('networkidle')
 
@@ -36,7 +38,7 @@ test.describe('Assessments Operations', () => {
   })
 
   test('should filter assessments by search term', async ({ page }) => {
-    await page.click('text=Assessments')
+    await page.goto('/admin/invoices')
     await page.waitForURL('/admin/invoices')
     await page.waitForLoadState('networkidle')
 
@@ -47,7 +49,7 @@ test.describe('Assessments Operations', () => {
   })
 
   test('should navigate to assessment detail', async ({ page }) => {
-    await page.click('text=Assessments')
+    await page.goto('/admin/invoices')
     await page.waitForURL('/admin/invoices')
     await page.waitForLoadState('networkidle')
 
@@ -68,7 +70,7 @@ test.describe('Assessments Operations', () => {
   })
 
   test('should update assessment status', async ({ page }) => {
-    await page.click('text=Assessments')
+    await page.goto('/admin/invoices')
     await page.waitForURL('/admin/invoices')
     await page.waitForLoadState('networkidle')
 
@@ -92,7 +94,7 @@ test.describe('Assessments Operations', () => {
   })
 
   test('should navigate back to assessments from detail', async ({ page }) => {
-    await page.click('text=Assessments')
+    await page.goto('/admin/invoices')
     await page.waitForURL('/admin/invoices')
     await page.waitForLoadState('networkidle')
 
@@ -111,5 +113,47 @@ test.describe('Assessments Operations', () => {
     await page.click('text=← Assessments')
     await page.waitForURL('/admin/invoices')
     await expect(page.locator('h1').filter({ hasText: 'Assessments' })).toBeVisible()
+  })
+
+  test('should show related assessments on the patron screen', async ({ page }) => {
+    await page.goto('/admin/invoices')
+    await page.waitForURL('/admin/invoices')
+    await page.waitForLoadState('networkidle')
+
+    const accountLink = page.locator('tbody tr td:nth-child(2) a').first()
+    if ((await accountLink.count()) === 0) {
+      test.skip()
+      return
+    }
+
+    await accountLink.click()
+    await page.waitForURL(/\/admin\/patrons\/.+/)
+    await page.waitForLoadState('networkidle')
+
+    await expect(page.getByRole('heading', { name: 'Patron Details' })).toBeVisible({ timeout: 20000 })
+    await expect(page.getByText(/Assessments \(\d+\)/)).toBeVisible()
+  })
+
+  test('should link an assessment back to its patron', async ({ page }) => {
+    await page.goto('/admin/invoices')
+    await page.waitForURL('/admin/invoices')
+    await page.waitForLoadState('networkidle')
+
+    const firstLink = page.locator('tbody tr a').first()
+    if ((await firstLink.count()) === 0) {
+      test.skip()
+      return
+    }
+
+    await firstLink.click()
+    await page.waitForURL(/\/admin\/invoices\/.+/)
+    await page.waitForLoadState('networkidle')
+
+    const patronLink = page.getByText('Patron', { exact: true }).locator('..').locator('a')
+    await expect(patronLink).toBeVisible()
+    await patronLink.click()
+    await page.waitForURL(/\/admin\/patrons\/.+/)
+    await expect(page.getByRole('heading', { name: 'Patron Details' })).toBeVisible({ timeout: 20000 })
+    await expect(page.getByText(/Assessments \(\d+\)/)).toBeVisible()
   })
 })

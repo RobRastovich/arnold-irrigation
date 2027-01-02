@@ -10,10 +10,12 @@ export async function GET(request: NextRequest) {
   const search = searchParams.get('search') || ''
   const rateId = searchParams.get('rateId')
   const status = searchParams.get('status')
+  const accountNumber = searchParams.get('accountNumber')
 
   const where: any = {}
   if (rateId) where.rateId = rateId
   if (status) where.status = status
+  if (accountNumber) where.accountNumber = accountNumber
   if (search) {
     where.OR = [
       { invoiceNumber: { contains: search, mode: 'insensitive' } },
@@ -27,6 +29,15 @@ export async function GET(request: NextRequest) {
     where,
     include: {
       rate: { select: { year: true } },
+      patron: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          legalName: true,
+          accountNumber: true,
+        },
+      },
     },
     orderBy: { invoiceNumber: 'desc' },
   })

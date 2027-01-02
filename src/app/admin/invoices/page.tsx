@@ -127,8 +127,24 @@ function AssessmentsContent() {
                         {inv.invoiceNumber}
                       </Link>  
                     </td>
-                    <td className="text-sm">{inv.accountNumber}</td>
-                    <td>{inv.firstName} {inv.lastName}</td>
+                    <td className="text-sm">
+                      {inv.patron?.id ? (
+                        <Link href={`/admin/patrons/${inv.patron.id}`} className="text-blue-600 hover:text-blue-900">
+                          {inv.accountNumber}
+                        </Link>
+                      ) : (
+                        inv.accountNumber
+                      )}
+                    </td>
+                    <td>
+                      {inv.patron?.id ? (
+                        <Link href={`/admin/patrons/${inv.patron.id}`} className="text-blue-600 hover:text-blue-900">
+                          {inv.firstName} {inv.lastName}
+                        </Link>
+                      ) : (
+                        <>{inv.firstName} {inv.lastName}</>
+                      )}
+                    </td>
                     <td>{inv.rate?.year}</td>
                     <td>
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[inv.status] ?? 'bg-gray-100 text-gray-600'}`}>
