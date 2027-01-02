@@ -14,6 +14,15 @@ export async function GET(
     include: {
       lineItems: { orderBy: { createdAt: 'asc' } },
       rate: { select: { year: true, footerText: true } },
+      patron: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          legalName: true,
+          accountNumber: true,
+        },
+      },
     },
   })
   if (!invoice) return NextResponse.json({ error: 'Invoice not found' }, { status: 404 })
@@ -39,6 +48,15 @@ export async function PATCH(
       include: {
         lineItems: { orderBy: { createdAt: 'asc' } },
         rate: { select: { year: true, footerText: true } },
+        patron: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            legalName: true,
+            accountNumber: true,
+          },
+        },
       },
     })
     return NextResponse.json(invoice)

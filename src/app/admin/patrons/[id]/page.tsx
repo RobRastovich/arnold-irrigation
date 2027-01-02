@@ -26,6 +26,7 @@ export default function PatronDetailPage() {
   const [showNoteDetailModal, setShowNoteDetailModal] = useState(false)
   const [transactionItems, setTransactionItems] = useState<any[]>([])
   const [communications, setCommunications] = useState<any[]>([])
+  const [assessments, setAssessments] = useState<any[]>([])
   const [showMessageModal, setShowMessageModal] = useState(false)
 
   useEffect(() => {
@@ -38,6 +39,7 @@ export default function PatronDetailPage() {
       fetchNotes()
       fetchTransactionItems()
       fetchCommunications()
+      fetchAssessments()
     }
   }, [patron])
 
@@ -126,6 +128,21 @@ export default function PatronDetailPage() {
       }
     } catch (err) {
       console.error('Error fetching communications:', err)
+    }
+  }
+
+  const fetchAssessments = async () => {
+    try {
+      const token = localStorage.getItem('token')
+      const response = await fetch(`/api/admin/patrons/${params.id}/invoices`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setAssessments(data)
+      }
+    } catch (err) {
+      console.error('Error fetching assessments:', err)
     }
   }
 
@@ -626,6 +643,73 @@ export default function PatronDetailPage() {
                             : '-'}
                         </td>
                         <td className="text-xs max-w-xs truncate">{item.memo || '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </WindowShade>
+
+            {/* Assessments - Window Shade */}
+            <WindowShade
+              title={`Assessments (${assessments.length})`}
+              defaultOpen={false}
+              viewAllHref={relatedListHref('patron-assessments', parent)}
+            >
+              {assessments.length === 0 ? (
+                <p className="sf-field-value text-gray-500 text-center py-2">No assessments</p>
+              ) : (
+                <table className="sf-table">
+                  <thead>
+                    <tr>
+                      <th>Assessment #</th>
+                      <th>Year</th>
+                      <th>Status</th>
+                      <th>Total</th>
+                      <th>Date</th>
+                      <th>Due Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {assessments.slice(0, RELATED_LIST_PREVIEW).map((assessment) => (
+                      <tr key={assessment.id}>
+                        <td className="font-medium">
+                          <Link
+                            href={`/admin/invoices/${assessment.id}`}
+                            className="text-blue-600 hover:text-blue-900"
+                          >
+                            {assessment.invoiceNumber}
+                          </Link>
+                        </td>
+                        <td>{assessment.rate?.year || '-'}</td>
+                        <td>
+                          <span
+                            className={`px-2 py-0.5 text-xs font-medium rounded ${
+                              assessment.status === 'PAID'
+                                ? 'bg-green-100 text-green-800'
+                                : assessment.status === 'SENT'
+                                  ? 'bg-blue-100 text-blue-800'
+                                  : assessment.status === 'VOID'
+                                    ? 'bg-red-100 text-red-800'
+                                    : 'bg-gray-100 text-gray-700'
+                            }`}
+                          >
+                            {assessment.status}
+                          </span>
+                        </td>
+                        <td className="font-mono text-sm">
+                          ${Number(assessment.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        </td>
+                        <td className="text-xs">
+                          {assessment.invoiceDate
+                            ? new Date(assessment.invoiceDate).toLocaleDateString()
+                            : '-'}
+                        </td>
+                        <td className="text-xs">
+                          {assessment.dueDate
+                            ? new Date(assessment.dueDate).toLocaleDateString()
+                            : '-'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

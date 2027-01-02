@@ -86,6 +86,10 @@ export default function AssessmentDetailPage() {
   const billToCity = assessment.mailingCity || assessment.serviceCity
   const billToState = assessment.mailingState || assessment.serviceState
   const billToZip = assessment.mailingZip || assessment.serviceZip
+  const patronName =
+    assessment.patron && (assessment.patron.firstName || assessment.patron.lastName)
+      ? `${assessment.patron.firstName || ''} ${assessment.patron.lastName || ''}`.trim()
+      : assessment.patron?.legalName || `${assessment.firstName} ${assessment.lastName}`.trim()
 
   return (
     <div className="min-h-screen bg-gray-100 flex print:bg-white">
@@ -135,6 +139,25 @@ export default function AssessmentDetailPage() {
               <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
               <textarea value={editNotes} onChange={(e) => setEditNotes(e.target.value)} rows={2} className="sf-input w-full" placeholder="Optional notes…" />
             </div>
+            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p className="sf-field-label">Patron</p>
+                {assessment.patron?.id ? (
+                  <Link
+                    href={`/admin/patrons/${assessment.patron.id}`}
+                    className="text-blue-600 hover:text-blue-900"
+                  >
+                    {patronName}
+                  </Link>
+                ) : (
+                  <p className="sf-field-value">{patronName}</p>
+                )}
+              </div>
+              <div>
+                <p className="sf-field-label">Account Number</p>
+                <p className="sf-field-value">{assessment.accountNumber}</p>
+              </div>
+            </div>
           </div>
 
           {/* Printable Assessment */}
@@ -159,7 +182,21 @@ export default function AssessmentDetailPage() {
             {/* Bill to */}
             <div className="mb-8 p-4 bg-gray-50 rounded-lg print:bg-white print:border print:border-gray-200">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Bill To</p>
-              <p className="font-semibold text-gray-900">{assessment.firstName} {assessment.lastName}</p>
+              {assessment.patron?.id ? (
+                <>
+                  <Link
+                    href={`/admin/patrons/${assessment.patron.id}`}
+                    className="print:hidden font-semibold text-blue-600 hover:text-blue-900"
+                  >
+                    {assessment.firstName} {assessment.lastName}
+                  </Link>
+                  <p className="hidden print:block font-semibold text-gray-900">
+                    {assessment.firstName} {assessment.lastName}
+                  </p>
+                </>
+              ) : (
+                <p className="font-semibold text-gray-900">{assessment.firstName} {assessment.lastName}</p>
+              )}
               <p className="text-sm text-gray-600">Account: {assessment.accountNumber}</p>
               {billToStreet && <p className="text-sm text-gray-600 mt-1">{billToStreet}</p>}
               {billToCity && <p className="text-sm text-gray-600">{billToCity}, {billToState} {billToZip}</p>}

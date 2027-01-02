@@ -298,6 +298,16 @@ const catalog: CatalogTool[] = [
     mapArgs: (args) => ({ params: { id: args.id } }),
   },
   {
+    name: 'list_patron_assessments',
+    description: 'List assessments billed to a patron.',
+    feature: 'invoices',
+    method: 'GET',
+    route: '/api/admin/patrons/:id/invoices',
+    inputSchema: z.object({ id }),
+    readOnly: true,
+    mapArgs: (args) => ({ params: { id: args.id } }),
+  },
+  {
     name: 'list_turnouts',
     description: 'List turnouts, optionally filtered by patron account number.',
     feature: 'turnouts',
@@ -562,9 +572,21 @@ const catalog: CatalogTool[] = [
     feature: 'invoices',
     method: 'GET',
     route: '/api/admin/invoices',
-    inputSchema: z.object({ search: optionalString, rateId: optionalString, status: optionalString }),
+    inputSchema: z.object({
+      search: optionalString,
+      rateId: optionalString,
+      status: optionalString,
+      accountNumber: optionalString,
+    }),
     readOnly: true,
-    mapArgs: (args) => ({ query: { search: args.search, rateId: args.rateId, status: args.status } }),
+    mapArgs: (args) => ({
+      query: {
+        search: args.search,
+        rateId: args.rateId,
+        status: args.status,
+        accountNumber: args.accountNumber,
+      },
+    }),
   },
   {
     name: 'get_invoice',
