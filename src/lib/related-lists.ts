@@ -184,6 +184,27 @@ export const RELATED_LISTS: Record<string, RelatedListDefinition> = {
     },
     getHref: (row) => (row.transaction?.id ? `/admin/transactions/${row.transaction.id}` : null),
   },
+  'patron-assessments': {
+    key: 'patron-assessments',
+    title: 'Assessments',
+    columns: [
+      { id: 'invoiceNumber', label: 'Assessment #' },
+      { id: 'year', label: 'Year' },
+      { id: 'status', label: 'Status' },
+      { id: 'totalAmount', label: 'Total' },
+      { id: 'invoiceDate', label: 'Date' },
+      { id: 'dueDate', label: 'Due Date' },
+    ],
+    fetchRecords: (ctx, token) => authGet(`/api/admin/patrons/${ctx.parentId}/invoices`, token),
+    getValue: (row, columnId) => {
+      if (columnId === 'year') return row.rate?.year ?? ''
+      if (columnId === 'totalAmount') return Number(row.totalAmount)
+      if (columnId === 'invoiceDate') return formatDay(row.invoiceDate)
+      if (columnId === 'dueDate') return formatDay(row.dueDate)
+      return row[columnId] ?? ''
+    },
+    getHref: (row) => (row.id ? `/admin/invoices/${row.id}` : null),
+  },
   'patron-turnouts': {
     key: 'patron-turnouts',
     title: 'Turnouts',

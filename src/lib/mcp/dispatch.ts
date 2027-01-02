@@ -16,6 +16,7 @@ const ROUTE_LOADERS: Record<string, () => Promise<any>> = {
   '/api/admin/patrons/:id/documents/presign': () => import('@/app/api/admin/patrons/[id]/documents/presign/route'),
   '/api/admin/patrons/:id/communications': () => import('@/app/api/admin/patrons/[id]/communications/route'),
   '/api/admin/patrons/:id/transactions': () => import('@/app/api/admin/patrons/[id]/transactions/route'),
+  '/api/admin/patrons/:id/invoices': () => import('@/app/api/admin/patrons/[id]/invoices/route'),
   '/api/admin/turnouts': () => import('@/app/api/admin/turnouts/route'),
   '/api/admin/turnouts/:id': () => import('@/app/api/admin/turnouts/[id]/route'),
   '/api/admin/turnouts/:id/notes': () => import('@/app/api/admin/turnouts/[id]/notes/route'),

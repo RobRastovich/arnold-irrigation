@@ -50,6 +50,10 @@ export function featureKeyForPath(pathname: string): string | null {
     return 'sandbox'
   }
 
+  if (/^\/api\/admin\/patrons\/[^/]+\/invoices\/?$/.test(pathname)) {
+    return 'invoices'
+  }
+
   if (/\/api\/admin\/users\/[^/]+\/features/.test(pathname)) {
     return 'features'
   }
